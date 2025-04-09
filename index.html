@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find ADHD-friendly mental health therapists and doctors without the overwhelm. A crowdsourced directory of psychs who actually get it.">
+    <title>ADHD Friendly Psychs | Find Your Kind of Therapist</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Lexend:wght@400;500;600&display=swap" >
+
+    <!-- OpenDyslexic Font -->
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/opendyslexic">
+    
+    <!-- Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+    <!-- Audio files -->
+    <audio id="clickSound" preload="auto" src="assets/sounds/click.mp3"></audio>
+    <audio id="successSound" preload="auto" src="assets/sounds/success.mp3"></audio>
+    <audio id="errorSound" preload="auto" src="assets/sounds/error.mp3"></audio>
+    <audio id="typingSound" preload="auto" src="assets/sounds/typing.mp3"></audio>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="styles3.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="/assets/logo/adhd-logo-static.png" type="image/gif">
+</head>
+
+<body data-theme="light" data-font="standard" data-sound="off">
+
+    <!-- ======= HEADER ======= -->
+    <header class="sticky-header">
+        <div class="container">
+            <a href="#" class="logo" aria-label="ADHD Friendly Psychs Home">
+                <div class="spinner-container">
+                    <img src="/assets/logo/adhd-logo.gif" alt="" class="spinner-logo" aria-hidden="true">
+                </div>
+                <span>ADHD Friendly Psychs</span>
+            </a>
+            
+            <nav class="main-nav">
+                <a href="#search-section" class="nav-link">
+                    <i class='bx bx-search'></i>
+                    <span>Find Psychs</span>
+                </a>
+                <a href="#community-section" class="nav-link">
+                    <i class='bx bx-group'></i>
+                    <span>Community</span>
+                </a>
+                <a href="#main-add-btn" class="nav-link" id="add-psych-trigger">
+                    <i class='bx bx-plus-medical'></i>
+                    <span>Add a Psych</span>
+                </a>
+                <a href="#contact-section" class="nav-link">
+                    <i class='bx bx-envelope'></i>
+                    <span>Contact</span>
+                </a>
+            </nav>
+            
+            <div class="controls">
+                <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+                    <i class='bx bx-moon'></i>
+                </button>
+                <button class="icon-btn" id="sound-toggle" aria-label="Toggle sound effects">
+                    <i class='bx bx-volume-mute'></i>
+                </button>
+                <button class="icon-btn" id="font-toggle" aria-label="Toggle dyslexic font">
+                    <i class='bx bx-font'></i>
+                </button>
+                <div id="account-panel">
+                    <button id="login-btn" class="pill-btn">Login</button>
+                </div>
+            </div>
+            
+            <button class="mobile-menu-btn" aria-label="Toggle mobile menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ======= MAIN CONTENT ======= -->
+    <main>
+        <!-- ======= HERO SECTION ======= -->
+        <section class="hero-section" id="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1>
+                        Find ADHD friendly <span id="profession-text" class="typing-text">Therapists</span><br>
+                        <span class="second-line">that <i>actually</i> get your ADHD</span>
+                        </h1>
+                    <p>Crowdsourced by the thriving ADHD community in India</p>
+                    <div class="hero-cta">
+                        <button class="action-btn primary" id="main-search-btn">
+                            <i class='bx bx-search-alt'></i>
+                            <span>Find a Psych</span>
+                        </button>
+                        <button class="action-btn secondary" id="main-add-btn">
+                            <i class='bx bx-plus-circle'></i>
+                            <span>Add a Psych</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-blob"></div>
+            <div class="hero-pattern"></div>
+        </section>
+
+        <!-- ======= SEARCH SECTION ======= -->
+        <section class="search-section" id="search-section">
+            <div class="container">
+                <div class="search-header">
+                    <div class="section-title-wrap">
+                        <div class="section-icon">🔎</div>
+                        <h2>Find Your Psych</h2>
+                    </div>
+                    <p class="search-tagline">The nearest psychs, just a filter away</p>
+                </div>
+            
+                <div class="filter-container">
+                    
+                    <div class="filter-group">
+                        <label for="city-select">
+                            <i class='bx bx-buildings'></i>
+                            <span>City</span>
+                        </label>
+                        <select id="city-select" class="select-control" required>
+                            <option value="" disabled selected>Which city?</option>
+                            <!-- Options will be filled dynamically -->
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="profession-select">
+                            <i class='bx bx-user-voice'></i>
+                            <span>Type of Professional:</span>
+                        </label>
+                        <select id="profession-select" class="select-control" required>
+                            <option value="" disabled selected>A therapist or a doctor?</option>
+                            <!-- Options will be filled dynamically -->
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="mode-select">
+                            <i class='bx bx-laptop'></i>
+                            <span>Mode of Sessions:</span>
+                        </label>
+                        <select id="mode-select" class="select-control" required>
+                            <option value="" disabled selected>Select Online or Offline</option>
+                            <!-- Options will be filled dynamically -->
+                        </select>
+                    </div>
+                    
+                    <button id="search-btn" class="action-btn primary">
+                        <i class='bx bx-search-alt'></i>
+                        <span>Search</span>
+                    </button>
+                </div>
+                
+                <div class="filter-helper">
+                    <p id="filter-warning" class="warning hidden">
+                        <i class='bx bx-confused'></i>
+                        <span>Can you pick a city and type of professional?</span>
+                    </p>
+                    <p class="helper-text">
+                        <i class='bx bx-bulb'></i>
+                        <span>Know a great ADHD-friendly doctor or therapist?</span>
+                        <button id="inline-add-psych-btn" class="text-btn" href="main-add-btn">Add them to our list </button>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======= RESULTS SECTION ======= -->
+        <section class="results-section" id="results-section">
+            <div class="container">
+                <div class="results-header">
+                    <div class="section-title-wrap">
+                        <div class="section-icon">👩‍⚕️</div>
+                        <h2>Good Matches</h2>
+                    </div>
+                    <div class="results-controls">
+                        <span id="results-count" class="pill">0 results</span>
+                    </div>
+                </div>
+                
+                <div id="results-container" class="results-grid">
+                    <!-- Empty state - shown when no search has been performed -->
+                    <div class="empty-state" id="empty-search">
+                        <img src="assets/illustrations/search.svg" alt="" aria-hidden="true">
+                        <h3>Let's find your match!</h3>
+                        <p>Use the search filters above to find ADHD-friendly professionals near you.</p>
+                    </div>
+                    
+                    <!-- No results state - shown when search returns no results -->
+                    <div class="empty-state hidden" id="no-results">
+                        <img src="assets/illustrations/no-results.svg" alt="" aria-hidden="true">
+                        <h3>No matches found</h3>
+                        <p>Try different filters or <button class="text-btn" id="no-results-add">add a professional</button> you know.</p>
+                    </div>
+                    
+                    <!-- Results will be dynamically inserted here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ======= COMMUNITY SECTION ======= -->
+        <section class="community-section" id="community-section">
+            <div class="container">
+                <div class="community-header">
+                    <div class="section-title-wrap">
+                        <div class="section-icon">🧠</div>
+                        <h2>Find Your People</h2>
+                    </div>
+                    <p class="community-tagline" id="community-tagline">
+                        You're not alone in this maze
+                    </p>
+                </div>
+                
+                <div class="community-grid">
+                    <!-- Discord Card -->
+                    <div class="community-card" data-platform="discord">
+                        <div class="card-icon">
+                            <i class='bx bxl-discord-alt'></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>Discord Community</h3>
+                            <p>Real-time support, voice chats, shared experiences, and friendly ADHD chaos.</p>
+                            <a href="#" class="card-btn" target="_blank" rel="noopener">
+                                <i class='bx bx-headphone'></i>
+                                <span>Join Discord</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Instagram Card -->
+                    <div class="community-card" data-platform="instagram">
+                        <div class="card-icon">
+                            <i class='bx bxl-instagram'></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>Instagram</h3>
+                            <p>Daily ADHD tips, relatable content, and merch that gets your brain.</p>
+                            <a href="#" class="card-btn" target="_blank" rel="noopener">
+                                <i class='bx bx-camera'></i>
+                                <span>Follow Instagram</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Reddit Card -->
+                    <div class="community-card" data-platform="reddit">
+                        <div class="card-icon">
+                            <i class='bx bxl-reddit'></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>Reddit</h3>
+                            <p>Join discussions, share your journey, and find resources from the ADHD community.</p>
+                            <a href="#" class="card-btn" target="_blank" rel="noopener">
+                                <i class='bx bx-conversation'></i>
+                                <span>Visit Subreddit</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======= CONTACT SECTION ======= -->
+        <section class="contact-section" id="contact-section">
+            <div class="container">
+                <div class="creator-container">
+                    <div class="creator-avatar-container">
+                        <img src="assets/impulse-avatars-bgs/impulse-avatar-1.gif" alt="Impulse, the creator" id="creator-avatar" class="creator-avatar">
+                        <button class="avatar-swap-btn" aria-label="Change avatar style">
+                            <i class='bx bx-refresh'></i>
+                        </button>
+                    </div>
+                    <div class="creator-message">
+                        <h3>Impulse</h3>
+                        <p>Can be found on Discord Voice Channels, talking, helping someone out or building fun new things for the community.</p>
+                    </div>
+                </div>
+                
+                <div class="contact-links">
+                    <p>Found a bug or have a suggestion? Reach me at:</p>
+                    <div class="social-links">
+                        <a href="https://discord.com/users/528582854142328858/" class="social-link custom-icon" aria-label="Discord">
+                            <img src="/assets/icons/Discord-Symbol-Blurple.png" alt="Discord Icon" class="discord-icon-img" aria-hidden="true" width="36" height="36">
+                        </a>
+                        <a href="https://www.reddit.com/user/ImpulsehasADHD/" class="social-link" aria-label="Reddit">
+                            <img src="/assets/icons/reddit-logo.png" alt="Reddit Icon" class="reddit-icon-img" aria-hidden="true" width="36" height="36">
+                        </a>
+                        <a href="https://x.com/ImpulseHasADHD" class="social-link" aria-label="Twitter">
+                            <img src="/assets/icons/twitter-logo.png" alt="Twitter Icon" class="twitter-icon-img" aria-hidden="true" width="36" height="36">
+                        </a>
+                        <a href="https://bsky.app/profile/impulse-adhd.bsky.social" class="social-link" aria-label="Bluesky">
+                            <img src="/assets/icons/bluesky-logo.png" alt="Bluesky Icon" class="bluesky-icon-img" aria-hidden="true" width="36" height="36">
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ======= FOOTER ======= -->
+<footer>
+    <div class="container footer">
+        <div class="footer-columns">
+            <div class="footer-column">
+                <p class="footer-tagline">
+                    Made with 💜 and occasional hyperfocus by <a href="#contact-section" class="creator-link">Impulse</a>
+                </p>
+                <div class="social-links footer-socials" aria-label="Social media links">
+                    <a href="https://discord.com/users/528582854142328858/" class="social-link" aria-label="Discord">
+                        <i class='bx bxl-discord-alt'></i>
+                    </a>
+                    <a href="https://www.reddit.com/user/ImpulsehasADHD/" class="social-link" aria-label="Reddit">
+                        <i class='bx bxl-reddit'></i>
+                    </a>
+                    <a href="https://x.com/ImpulseHasADHD" class="social-link" aria-label="Twitter">
+                        <i class='bx bxl-twitter'></i>
+                    </a>
+                    <a href="https://bsky.app/profile/impulse-adhd.bsky.social" class="social-link" aria-label="Bluesky">
+                        <i class='bx bx-cloud'></i>
+                    </a>
+                </div>
+                <p class="copyright">&copy; 2025, ADHD Friendly Docs List Version 3, Website Version 1.</p>
+            </div>
+            
+            <div class="footer-column">
+                <h3 class="disclaimer-title">About Our Directory</h3>
+                <p class="disclaimer">
+                    <strong>Disclaimer:</strong> All professionals have been added directly by the community members based on their personal experiences. We cannot guarantee specific outcomes. Only use this as a starting point to look for best professionals for you.
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+    <!-- ======= MODALS ======= -->
+    <!-- Login/Signup Modal -->
+    <div id="auth-modal" class="modal hidden" aria-labelledby="auth-title" aria-modal="true" role="dialog">
+        <div class="modal-container">
+            <div class="modal-content">
+                <button class="close-modal-btn" id="close-auth-modal" aria-label="Close modal">
+                    <i class='bx bx-x'></i>
+                </button>
+                <h2 id="auth-title">Welcome Back!</h2>
+                
+                <div id="auth-error" class="error-message hidden">
+                    <i class='bx bx-error-circle'></i>
+                    <span>Oops! The login details don't seem right. Want to try again?</span>
+                </div>
+                
+                <form id="auth-form">
+                    <div class="form-group">
+                        <label for="email-field">Email</label>
+                        <div class="input-container">
+                            <i class='bx bx-envelope'></i>
+                            <input type="email" id="email-field" placeholder="your.email@example.com" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password-field">Password</label>
+                        <div class="input-container">
+                            <i class='bx bx-lock-alt'></i>
+                            <input type="password" id="password-field" placeholder="Your password" required>
+                            <button type="button" class="password-toggle" aria-label="Toggle password visibility">
+                                <i class='bx bx-hide'></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="auth-action-btn" class="action-btn primary full-width">
+                        <i class='bx bx-log-in'></i>
+                        <span>Login</span>
+                    </button>
+                </form>
+                
+                <div class="modal-alt-action">
+                    <p>
+                        <span id="auth-alt-text">Don't have an account?</span>
+                        <button type="button" id="toggle-auth-mode" class="text-btn">Sign up instead</button>
+                    </p>
+                </div>
+                
+                <div class="modal-divider">
+                    <span>or</span>
+                </div>
+                
+                <button type="button" id="google-login-button" class="social-btn">
+                    <img src="assets/google-logo.svg" alt="">
+                    <span>Continue with Google</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Review Modal-->
+    <!-- Add Review Modal - Multi-stage -->
+    <div id="add-review-modal" class="modal hidden" aria-labelledby="add-review-title" aria-modal="true" role="dialog">
+        <div class="modal-container">
+            <div class="modal-content">
+                <button class="close-modal-btn" id="close-review-modal" aria-label="Close modal">
+                    <i class='bx bx-x'></i>
+                </button>
+                
+                <!-- Login Skip Notification -->
+                <div id="login-skip-notification" class="notification hidden">
+                    <i class='bx bx-check-circle'></i>
+                    <span>You're already logged in! Skipping to the next step...</span>
+                </div>
+                
+                <!-- Stage Progress Indicator -->
+                <div class="stage-progress">
+                    <div class="stage-progress-bar">
+                        <div class="stage-progress-fill" id="review-progress-fill"></div>
+                    </div>
+                    <div class="stage-indicators">
+                        <span class="stage-indicator active" data-stage="1">1</span>
+                        <span class="stage-indicator" data-stage="2">2</span>
+                        <span class="stage-indicator" data-stage="3">3</span>
+                    </div>
+                </div>
+                
+                <!-- Stage 1: Authentication Check (shown if not logged in) -->
+                <div class="review-stage" data-stage="1" id="review-stage-auth">
+                    <h2 id="add-review-title">Let's Add Your Review</h2>
+                    <p class="stage-subtitle">First, let's make sure it's you 🔐</p>
+                    
+                    <div id="review-auth-form" class="auth-form">
+                        <div id="review-auth-error" class="error-message hidden">
+                            <i class='bx bx-error-circle'></i>
+                            <span>Something went wrong with login. Please try again.</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="review-email-field">Email</label>
+                            <div class="input-container">
+                                <i class='bx bx-envelope'></i>
+                                <input type="email" id="review-email-field" placeholder="your.email@example.com" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="review-password-field">Password</label>
+                            <div class="input-container">
+                                <i class='bx bx-lock-alt'></i>
+                                <input type="password" id="review-password-field" placeholder="Your password" required>
+                            </div>
+                        </div>
+                        
+                        <button type="button" id="review-auth-btn" class="action-btn primary full-width">
+                            <i class='bx bx-log-in'></i>
+                            <span>Login</span>
+                        </button>
+                        
+                        <div class="modal-divider">
+                            <span>or</span>
+                        </div>
+                        
+                        <button type="button" id="review-google-btn" class="social-btn">
+                            <img src="assets/google-logo.svg" alt="Google Logo">
+                            <span>Continue with Google</span>
+                        </button>
+                        
+                        <p class="auth-explainer">
+                            <i class='bx bx-info-circle'></i>
+                            <span>We ask you to login to prevent spam and allow you to manage your reviews later.</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Stage 2: Display Name -->
+                <div class="review-stage hidden" data-stage="2" id="review-stage-name">
+                    <h2>What should we call you?</h2>
+                    <p class="stage-subtitle">This will appear with your review</p>
+                    
+                    <div class="form-group">
+                        <label for="reviewer-name">Your Name or Alias</label>
+                        <div class="input-container">
+                            <i class='bx bx-user'></i>
+                            <input type="text" id="reviewer-name" placeholder="How you want to be known" required>
+                        </div>
+                        <p class="field-help">You can use your real name or a nickname</p>
+                    </div>
+                    
+                    <p class="stage-explainer">
+                        <i class='bx bx-shield'></i>
+                        <span>We asked you to login so we can follow up if needed and prevent spam reviews. Your email remains private.</span>
+                    </p>
+                    
+                    <div class="stage-actions">
+                        <button type="button" class="action-btn secondary" id="review-back-to-1">
+                            <i class='bx bx-arrow-back'></i>
+                            <span>Back</span>
+                        </button>
+                        <button type="button" class="action-btn primary" id="review-continue-to-3">
+                            <span>Continue</span>
+                            <i class='bx bx-arrow-right'></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stage 3: Review Form -->
+                <div class="review-stage hidden" data-stage="3" id="review-stage-review">
+                    <h2>Share Your Experience</h2>
+                    <p class="stage-subtitle">Help others find the right fit</p>
+                    
+                    <div class="doctor-preview" id="review-doctor-preview">
+                        <h3 id="review-doctor-name">Dr. Name</h3>
+                        <p id="review-doctor-details">Profession • City • Consultation Mode</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="review-text">Your Review <span class="required">*</span></label>
+                        <textarea id="review-text" placeholder="What was your experience like? How did they help with your ADHD?" rows="5" required></textarea>
+                        <div class="textarea-counter">
+                            <span id="review-char-count">0/500</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Rating <span class="required">*</span></label>
+                        <div class="star-rating">
+                            <div class="stars">
+                                <span class="star" data-value="1"><i class='bx bx-star'></i></span>
+                                <span class="star" data-value="2"><i class='bx bx-star'></i></span>
+                                <span class="star" data-value="3"><i class='bx bx-star'></i></span>
+                                <span class="star" data-value="4"><i class='bx bx-star'></i></span>
+                                <span class="star" data-value="5"><i class='bx bx-star'></i></span>
+                            </div>
+                            <p class="rating-text" id="rating-text">Select your rating</p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>ADHD-Friendly Traits</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="adhd-understanding" name="traits">
+                                <span>Understands ADHD well</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="adhd-listens" name="traits">
+                                <span>Good at listening</span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="adhd-patience" name="traits">
+                                <span>Patient with questions</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="stage-actions">
+                        <button type="button" class="action-btn secondary" id="review-back-to-2">
+                            <i class='bx bx-arrow-back'></i>
+                            <span>Back</span>
+                        </button>
+                        <button type="button" class="action-btn primary" id="review-submit-btn">
+                            <i class='bx bx-check'></i>
+                            <span>Submit Review</span>
+                        </button>
+                    </div>
+                    
+                    <p class="required-note"><span class="required">*</span> Required fields</p>
+                </div>
+                
+                <!-- Success State -->
+                <div class="review-stage hidden" data-stage="success" id="review-stage-success">
+                    <div class="success-animation">
+                        <i class='bx bx-check-circle'></i>
+                    </div>
+                    <h2>Thanks for Your Review!</h2>
+                    <p>Your insights will help others find the right professional for their needs.</p>
+                    <button type="button" class="action-btn primary full-width" id="review-done-btn">
+                        <span>Done</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Doctor Card Template (Hidden) -->
+    <template id="doctor-card-template">
+        <div class="doctor-card">
+            <div class="card-bg" style="background-image: url('https://source.unsplash.com/300x200/?city')"></div>
+            <div class="card-content">
+                <div class="doctor-header">
+                    <h3 class="doctor-name">Dr. Jane Smith</h3>
+                    <div class="mode-pills">
+                        <span class="mode-pill online">Online</span>
+                        <span class="mode-pill offline">Offline</span>
+                    </div>
+                </div>
+                
+                <div class="doctor-info">
+                    <p class="doctor-profession">Psychiatrist</p>
+                    <p class="doctor-location">
+                        <i class='bx bx-map'></i>
+                        <span>New York</span>
+                    </p>
+                    <p class="doctor-contact">
+                        <i class='bx bx-phone'></i>
+                        <span>+1 (555) 123-4567</span>
+                    </p>
+                </div>
+                
+                <div class="review-preview">
+                    <div class="review-header">
+                        <h4>Reviews</h4>
+                        <span class="review-count">3</span>
+                    </div>
+                    <div class="review-summary">
+                        <p class="review-text">Dr. Smith is amazing with ADHD patients. She really understands how our brains work and offers practical solutions...</p>
+                        <button class="show-more-btn">
+                            <span>Show More</span>
+                            <i class='bx bx-chevron-down'></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-actions">
+                    <button class="card-btn secondary add-review-btn">
+                        <i class='bx bx-message-square-add'></i>
+                        <span>Add Review</span>
+                    </button>
+                    <button class="card-btn tertiary update-btn">
+                        <i class='bx bx-edit'></i>
+                        <span>Update Info</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Expanded Reviews Template (Hidden) -->
+    <template id="expanded-reviews-template">
+        <div class="reviews-expanded">
+            <div class="reviews-header">
+                <h3>All Reviews</h3>
+                <button class="close-reviews-btn">
+                    <i class='bx bx-x'></i>
+                </button>
+            </div>
+            
+            <div class="reviews-list">
+                <!-- Reviews will be inserted here -->
+            </div>
+        </div>
+    </template>
+
+    <!-- Success Toast Template (Hidden) -->
+    <template id="success-toast-template">
+        <div class="toast success">
+            <i class='bx bx-check-circle'></i>
+            <span class="toast-message">Success message here</span>
+            <button class="close-toast-btn">
+                <i class='bx bx-x'></i>
+            </button>
+        </div>
+    </template>
+
+    <!-- Success Confetti Animation Container -->
+    <div id="confetti-container" class="confetti-container"></div>
+
+    <!-- Add Psych Modal -->
+    <div id="add-psych-modal" class="modal hidden" aria-labelledby="add-psych-title" aria-modal="true" role="dialog">
+        <div class="modal-container">
+            <div class="modal-content iframe-content">
+                <button class="close-modal-btn" id="close-add-psych-modal" aria-label="Close modal">
+                    <i class='bx bx-x'></i>
+                </button>
+                
+                <h2 id="add-psych-title">Add your ADHD-Friendly Therapist or Psychiatrist</h2>
+                
+                <div class="iframe-container">
+                    <iframe src="https://forms.gle/JCyUG4yBUwQh3rvGA" loading="lazy" width="100%" height="700" frameborder="0" marginheight="0" marginwidth="0"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tsparticles-confetti@2.12.0/tsparticles.confetti.bundle.min.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js"></script>
+    <script type="module" src="firebase-init.js"></script>
+    <script type="module" src="main.js"></script>
+    <script type="module" src="animations.js"></script>
+    <script type="module" src="accessibility.js"></script>
+    <script type="module" src="authPopup.js"></script>
+    <script type="module" src="modals.js"></script>
+</body>
+</html>
