@@ -16,6 +16,27 @@ window.addEventListener("DOMContentLoaded", async () => {
     const dropdownData = await fetchDropdownData();
     populateDropdowns(dropdownData);
 
+    const mainSearchBtn = document.getElementById("main-search-btn");
+    if (mainSearchBtn) {
+        mainSearchBtn.addEventListener('click', () => {
+            // Find the search section
+            const searchSection = document.getElementById("search-section");
+            if (searchSection) {
+                // Smooth scroll to the section
+                searchSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                // Optional: Focus on the first dropdown for better UX
+                setTimeout(() => {
+                    const cityDropdown = document.getElementById("city-select");
+                    if (cityDropdown) cityDropdown.focus();
+                }, 800);
+                
+                // Play sound if available
+                if (window.playClickSound) window.playClickSound();
+            }
+        });
+    }
+    
     // Handle search button click
     searchButton.addEventListener("click", async () => {    
         const filters = {
