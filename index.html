@@ -18,13 +18,13 @@
     <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 
     <!-- Audio files -->
-    <audio id="clickSound" preload="auto" src="assets/sounds/click.mp3"></audio>
-    <audio id="successSound" preload="auto" src="assets/sounds/success.mp3"></audio>
-    <audio id="errorSound" preload="auto" src="assets/sounds/error.mp3"></audio>
-    <audio id="typingSound" preload="auto" src="assets/sounds/typing.mp3"></audio>
+    <audio id="clickSound" preload="auto" src="/assets/sounds/click.mp3"></audio>
+    <audio id="successSound" preload="auto" src="/assets/sounds/success.mp3"></audio>
+    <audio id="errorSound" preload="auto" src="/assets/sounds/error.mp3"></audio>
+    <audio id="typingSound" preload="auto" src="/assets/sounds/typing.mp3"></audio>
     
     <!-- CSS -->
-    <link rel="stylesheet" href="styles3.css">
+    <link rel="stylesheet" href="/styles.css">
     
     <!-- Favicon -->
     <link rel="icon" href="/assets/logo/adhd-logo-static.png" type="image/gif">
@@ -35,7 +35,7 @@
     <!-- ======= HEADER ======= -->
     <header class="sticky-header">
         <div class="container">
-            <a href="#" class="logo" aria-label="ADHD Friendly Psychs Home">
+            <a href="#hero" class="logo" aria-label="ADHD Friendly Psychs Home">
                 <div class="spinner-container">
                     <img src="/assets/logo/adhd-logo.gif" alt="" class="spinner-logo" aria-hidden="true">
                 </div>
@@ -193,14 +193,14 @@
                 <div id="results-container" class="results-grid">
                     <!-- Empty state - shown when no search has been performed -->
                     <div class="empty-state" id="empty-search">
-                        <img src="assets/illustrations/search.svg" alt="" aria-hidden="true">
+                        <img src="/assets/illustrations/search.svg" alt="" aria-hidden="true">
                         <h3>Let's find your match!</h3>
                         <p>Use the search filters above to find ADHD-friendly professionals near you.</p>
                     </div>
                     
                     <!-- No results state - shown when search returns no results -->
                     <div class="empty-state hidden" id="no-results">
-                        <img src="assets/illustrations/no-results.svg" alt="" aria-hidden="true">
+                        <img src="/assets/illustrations/no-results.svg" alt="" aria-hidden="true">
                         <h3>No matches found</h3>
                         <p>Try different filters or <button class="text-btn" id="no-results-add">add a professional</button> you know.</p>
                     </div>
@@ -232,7 +232,7 @@
                         <div class="card-content">
                             <h3>Discord Community</h3>
                             <p>Real-time support, voice chats, shared experiences, and friendly ADHD chaos.</p>
-                            <a href="#" class="card-btn" target="_blank" rel="noopener">
+                            <a href="https://discord.com/servers/the-adhd-indian-806941792532168735/" class="card-btn" target="_blank" rel="noopener">
                                 <i class='bx bx-headphone'></i>
                                 <span>Join Discord</span>
                             </a>
@@ -246,8 +246,8 @@
                         </div>
                         <div class="card-content">
                             <h3>Instagram</h3>
-                            <p>Daily ADHD tips, relatable content, and merch that gets your brain.</p>
-                            <a href="#" class="card-btn" target="_blank" rel="noopener">
+                            <p>Bite-sized ADHD tips, relatable content, and merch that gets your brain.</p>
+                            <a href="https://www.instagram.com/the.adhd.indian/" class="card-btn" target="_blank" rel="noopener">
                                 <i class='bx bx-camera'></i>
                                 <span>Follow Instagram</span>
                             </a>
@@ -261,8 +261,8 @@
                         </div>
                         <div class="card-content">
                             <h3>Reddit</h3>
-                            <p>Join discussions, share your journey, and find resources from the ADHD community.</p>
-                            <a href="#" class="card-btn" target="_blank" rel="noopener">
+                            <p>Ask questions, join discussions, share your journey with the ADHD community.</p>
+                            <a href="https://www.reddit.com/r/adhdindia/" class="card-btn" target="_blank" rel="noopener">
                                 <i class='bx bx-conversation'></i>
                                 <span>Visit Subreddit</span>
                             </a>
@@ -277,7 +277,7 @@
             <div class="container">
                 <div class="creator-container">
                     <div class="creator-avatar-container">
-                        <img src="assets/impulse-avatars-bgs/impulse-avatar-1.gif" alt="Impulse, the creator" id="creator-avatar" class="creator-avatar">
+                        <img src="/assets/impulse-avatars-bgs/impulse-avatar-1.gif" alt="Impulse, the creator" id="creator-avatar" class="creator-avatar">
                         <button class="avatar-swap-btn" aria-label="Change avatar style">
                             <i class='bx bx-refresh'></i>
                         </button>
@@ -397,7 +397,7 @@
                 </div>
                 
                 <button type="button" id="google-login-button" class="social-btn">
-                    <img src="assets/google-logo.svg" alt="">
+                    <img src="/assets/google-logo.svg" alt="">
                     <span>Continue with Google</span>
                 </button>
             </div>
@@ -468,7 +468,7 @@
                         </div>
                         
                         <button type="button" id="review-google-btn" class="social-btn">
-                            <img src="assets/google-logo.svg" alt="Google Logo">
+                            <img src="/assets/google-logo.svg" alt="Google Logo">
                             <span>Continue with Google</span>
                         </button>
                         
@@ -695,11 +695,11 @@
     <script src="https://cdn.jsdelivr.net/npm/tsparticles-confetti@2.12.0/tsparticles.confetti.bundle.min.js"></script>
     <script type="module" src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js"></script>
     <script type="module" src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js"></script>
-    <script type="module" src="firebase-init.js"></script>
-    <script type="module" src="main.js"></script>
-    <script type="module" src="animations.js"></script>
-    <script type="module" src="accessibility.js"></script>
-    <script type="module" src="authPopup.js"></script>
-    <script type="module" src="modals.js"></script>
+    <script type="module" src="/firebase-init.js"></script>
+    <script type="module" src="/main.js"></script>
+    <script type="module" src="/animations.js"></script>
+    <script type="module" src="/accessibility.js"></script>
+    <script type="module" src="/authPopup.js"></script>
+    <script type="module" src="/modals.js"></script>
 </body>
 </html>
