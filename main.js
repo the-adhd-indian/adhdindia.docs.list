@@ -1,5 +1,4 @@
 import { fetchDropdownData, fetchDoctorsData } from "./sheetFuncs.js";
-import { initTypingEffect } from "./typingEffect.js";
 
 
 window.addEventListener("DOMContentLoaded", async () => {
@@ -358,5 +357,4 @@ window.addEventListener("DOMContentLoaded", async () => {
 
     // Coming soon function
     setupComingSoonFeatures();
-    initTypingEffect();
 });
