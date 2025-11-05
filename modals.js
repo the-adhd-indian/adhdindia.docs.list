@@ -326,11 +326,26 @@ export function initializeReviewModal() {
         
         // Set doctor info in the preview area
         if (reviewDoctorName) {
-            reviewDoctorName.textContent = `${currentDoctorData[4] || ''} ${currentDoctorData[5] || ''} ${currentDoctorData[6] || ''} ${currentDoctorData[7] || ''}`.trim();
+            reviewDoctorName.textContent = `${currentDoctorData[6] || ''} ${currentDoctorData[7] || ''} ${currentDoctorData[8] || ''} ${currentDoctorData[9] || ''}`.trim();
         }
         
         if (reviewDoctorDetails) {
-            reviewDoctorDetails.textContent = `${currentDoctorData[9] || ''} • ${currentDoctorData[8] || ''} • ${currentDoctorData[10] === "Both" ? "Online/Offline" : currentDoctorData[10] || ''}`;
+            reviewDoctorDetails.textContent = `${currentDoctorData[10] || ''} • ${currentDoctorData[12] || ''} • ${
+                (() => {
+                    const mode = currentDoctorData[20];
+                    if (Array.isArray(mode)) {
+                        return mode.join('/');
+                    } else if (typeof mode === 'string') {
+                        try {
+                            const parsed = JSON.parse(mode);
+                            return Array.isArray(parsed) ? parsed.join('/') : mode;
+                        } catch {
+                            return mode;
+                        }
+                    }
+                    return 'N/A';
+                })()
+            }`;
         }
         
         // Reset rating and review text

@@ -2,6 +2,7 @@ import { fetchDropdownData, fetchDoctorsData } from "./sheetFuncs.js";
 
 
 window.addEventListener("DOMContentLoaded", async () => {
+
     const cityDropdown = document.getElementById("city-select");
     const professionDropdown = document.getElementById("profession-select");
     const modeDropdown = document.getElementById("mode-select");
@@ -69,7 +70,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
         // Show Loading spinner
         resultsContainer.innerHTML = `
-            <div class="loading-spinner active" id="search-spinner"></div>
+            <div class="loading-spinner active" id="search-spinner" aria-live="polite" aria-label="Loading search results..."></div>
         `;
 
         // Launch confetti animation
@@ -106,7 +107,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         if (doctorsWithReviews.length === 0) {
             resultsContainer.innerHTML = `
                 <div class="empty-state">
-                    <img src="assets/illustrations/no-results.png" alt="No Results" aria-hidden="true" />
+                    <img src="assets/icons/no-results.png" alt="No Results" aria-hidden="true" />
                     <h3>No Results Found</h3>
                     <p>Try adjusting your filters or search criteria.</p>
                 </div>
@@ -118,7 +119,7 @@ window.addEventListener("DOMContentLoaded", async () => {
         //Update results count if you have the element
         const resultsCount = document.getElementById("results-count");
         if (resultsCount) {
-            resultsCount.textContent = `${doctorsWithReviews.length} Psych${doctorsWithReviews.length > 1 ? "s" : ""} found`;
+            resultsCount.textContent = `${doctorsWithReviews.length} Expert${doctorsWithReviews.length > 1 ? "s" : ""} found`;
         }
 
 
@@ -128,6 +129,24 @@ window.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
+    // Get initials from a name
+    function getInitials(name) {
+        if (!name || typeof name !== "string") return "A";
+        // Remove numbers and trim whitespace
+        name = name.replace(/[^a-zA-Z\s]/g, '').trim();
+        if (!name) return "Anon";
+        const parts = name.split(" ").filter(n => n.length > 0);
+        if (parts.length === 1) return parts[0][0].toUpperCase();
+        if (parts.length === 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        // First, middle, and last initial
+        return (parts[0][0] + parts[1][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+    // Truncate text to a maximum length
+    function truncateText(text, maxLen) {
+        if (!text) return "";
+        return text.length > maxLen ? text.slice(0, maxLen) + "..." : text;
+    }
+    
     // Create doctor card
     function createDoctorCard(doctor, reviews) {
         const card = document.createElement("div");
@@ -140,14 +159,28 @@ window.addEventListener("DOMContentLoaded", async () => {
         card.innerHTML = `
             <div class="doctor-details">
                 <div class="details-container">
-                    <h4>${doctor[4]} ${doctor[5]} ${doctor[6]} ${doctor[7]}</h4> <!-- Doctor Name -->
-                    <p>Profession: ${doctor[9]}</p> <!-- Profession -->
-                    <p>City: ${doctor[8]}</p> <!-- City -->
-                    <p class="contact"> <b>Contact:</b> ${doctor[13]}</p> <!-- Contact Number -->
+                    <h4>${doctor[6]} ${doctor[7]} ${doctor[8]} ${doctor[9]}</h4> <!-- Doctor Name -->
+                    <p class="review-count" aria-label="Number of reviews"><b>${reviews.length} Review${reviews.length !== 1 ? "s" : ""}</b></p>
+                    <p>Profession: ${doctor[10]}</p> <!-- Profession -->
+                    <p>City: ${doctor[12]}</p> <!-- City -->
+                    <p class="contact"> <b>Contact:</b> ${doctor[17]}</p> <!-- Contact Number -->
                 </div>
                 <div class="actions-container">
                     <p class="mode"><b>Mode:</b>
-                        ${doctor[10] === "Both" ? "Online / Offline" : doctor[10]}    
+                        ${(() => {
+                            const mode = doctor[20]; // consultationMode
+                            if (Array.isArray(mode)) {
+                                return mode.includes("Online") && mode.includes("Offline") ? "Online & Offline" : mode.join( " / ");
+                            } else if (typeof mode === "string") {
+                                try {
+                                    const parsed = JSON.parse(mode);
+                                    return Array.isArray(parsed) ? parsed.join(" / ") : mode;
+                                } catch {
+                                    return mode;
+                                }
+                            }
+                            return 'N/A';
+                        })()}
                     </p> 
                     <!-- Consultation Mode -->
                     <div class="button-container">
@@ -158,24 +191,22 @@ window.addEventListener("DOMContentLoaded", async () => {
             </div>
             <div class="reviews-wrapper">    
                 <div class="reviews-container">
-                    ${reviews.map((review, index) => 
-                        `<div class="review" id="review-${index}">
-                            <p><b>Review:</b></p>
-                            <p>
-                                <div class="review-quote-icon"><i class='bx bxs-quote-alt-left'></i></div>
-                                ${review[9]}
-                            </p>
-                            <span class="show-more-link">Show More</span>
+                    ${reviews.slice(0, 2).map((review, index) => 
+                        `<div class="review" id="review-${index}" aria-label="Review by ${review[6] || 'Anonymous'}">
+                            <div class="review-header"><b>${getInitials(review[6] || 'Anon')} says:</b></div>
+                            <div class="review-text">
+                                <span class="review-quote-icon"><i class='bx bxs-quote-alt-left' aria-hidden="true"></i></span>
+                                ${review[13] || 'No review text'}
+                            </div>
                         </div>`
                     ).join("")}
-                    ${reviews.length > 1 ? `<span class="scroll-indicator"><i class='bx bx-chevron-right'></i></span>` : ""}
-                    ${reviews.length > 0 ? `<button class="show-all-reviews">Show All Reviews</button>` : ""}
                 </div>
+                ${reviews.length > 0 ? `<button class="show-all-reviews" aria-label="Show all ${reviews.length} reviews">Show All ${reviews.length} Reviews</button>` : ""}
             </div>
         `;
         
         // Get the doctor's full name for the modal
-        const doctorName = `${doctor[4]} ${doctor[5]} ${doctor[6]} ${doctor[7]}`.trim();
+        const doctorName = `${doctor[6]} ${doctor[7]} ${doctor[8]} ${doctor[9]}`.trim();
 
         // Get elements for modal interactions
         const reviewElements = card.querySelectorAll(".review");
@@ -193,21 +224,7 @@ window.addEventListener("DOMContentLoaded", async () => {
 
         // Function to setup review interactions
         function setupReviewInteractions(reviewElements) {
-            reviewElements.forEach((review, index) => {
-                const reviewText = review.querySelector("p:nth-of-type(2)");
-                const showMoreLink = review.querySelector(".show-more-link");
-
-                // Show "Show More" link if text is truncated
-                if (reviewText && reviewText.scrollHeight > reviewText.clientHeight) {
-                    showMoreLink.style.visibility = "visible";
-                }
-
-                // Handle "Show More" link click
-                showMoreLink.addEventListener('click', (e) => {
-                    e.stopPropagation(); // Prevent bubbling to review click handler
-                    expandReview(review);
-                });
-
+            reviewElements.forEach((review) => {
                 // Add click handler for the entire review card
                 review.addEventListener('click', () => {
                     expandReview(review);
@@ -228,13 +245,17 @@ window.addEventListener("DOMContentLoaded", async () => {
                 reviewsModal.innerHTML = `
                     <div class="reviews-modal-content">
                         <div class="reviews-modal-header">
-                            <h3>${doctorName}: Reviews</h3>
-                            <button class="reviews-modal-close">&times;</button>
+                            <h3>${doctorName}: All ${reviews.length} Review${reviews.length !== 1 ? 's' : ''}</h3>
+                            <button class="reviews-modal-close" aria-label="Close reviews modal">&times;</button>
                         </div>
                         <div class="reviews-modal-body">
                             ${reviews.map(review => 
                                 `<div class="modal-review">
-                                    <p>${review[9]}</p>
+                                    <div class="review-header"><b>${getInitials(review[3])} says:</b></div>
+                                    <div class="review-text">
+                                        <span class="review-quote-icon"><i class='bx bxs-quote-alt-left' aria-hidden="true"></i></span>
+                                        ${review[13]}
+                                    </div>
                                 </div>`
                             ).join('')}
                         </div>

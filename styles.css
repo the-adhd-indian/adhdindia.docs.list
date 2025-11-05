@@ -677,7 +677,7 @@
   }
   
   /* Loading Animation */
-  .loading-spinner {
+.loading-spinner {
     margin: 40px auto;
     width: 50px;
     height: 50px;
@@ -689,12 +689,11 @@
     position: absolute;
     top: 10%;
     left: 50%;
-  }
-  
-  
-  .loading-spinner.active {
+}
+
+.loading-spinner.active {
     display: block;
-  }
+}
   
   /* Make section title and icon stay aligned */
   .section-title-wrap {
@@ -765,10 +764,20 @@
     overflow: hidden;
     box-shadow: var(--shadow-sm);
     max-width: 600px;
-    max-height: 350px; /* Limited height to accommodate 1 review */
+    min-height: 340px; /* Increase min height for more content */
     display: flex;
     flex-direction: column;
     transition: transform var(--transition-medium), box-shadow var(--transition-medium);
+  }
+
+  /* Only truncate review text inside doctor cards */
+  .result-card .review-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   
   .result-card:hover {
@@ -794,7 +803,7 @@
   }
   
   .details-container p {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     color: var(--text-secondary);
     margin-bottom: var(--space-xs);
   }
@@ -833,7 +842,7 @@
   
   .button-container button {
     padding: var(--space-xs);
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-md);
     border-radius: var(--radius-sm);
     font-weight: 600;
     text-align: center;
@@ -866,20 +875,20 @@
   /* Review Wrapper */
   .reviews-wrapper {
     position: relative;
-    height: 220px; /* Adjusted to account for button height*/
+    height: 240px; /* Adjusted to account for button height*/
+    padding-bottom: 56px; /* Add sace for the button */
   }
   
   /* Reviews Container - Horizontal Scrolling */
   .reviews-container {
-    padding: var(--space-md);
-    overflow-x: auto;
     display: flex;
     gap: var(--space-md);
-    flex-wrap: nowrap;
-    height: 200px; /* Fixed height to accommodate one standard review */
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    flex-wrap: wrap;
+    padding: var(--space-md);
     width: 100%;
+    justify-content: space-between;
+    align-items: stretch;
+    min-height: 180px;
   }
   
   .reviews-container::-webkit-scrollbar {
@@ -897,16 +906,25 @@
   
   /* Individual Review Card */
   .review {
-    flex: 0 0 300px;
-    height: 150px;
     background-color: var(--surface-alt);
     border-radius: var(--radius-md);
-    padding: var(--space-sm);
-    padding-bottom: calc(var(--space-xl) + 4px); /* Extra space for the show more link */
+    box-shadow: var(--shadow-sm);
     position: relative;
     overflow: hidden;
-    transition: all var(--transition-medium);
-    cursor: pointer;
+    min-height: 120px;
+    height: 160px; /* Increased from 120 to 140 for more lines */
+    flex: 0 1 48%; /* Take up about half the container, with gap */
+    min-width: 0;
+    max-width: 48%;
+    box-sizing: border-box;
+    word-break: break-word;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin-bottom: var(--space-lg); /* Add gap at the bottom */
+    padding: var(--space-md) var(--space-sm);
+    justify-content: space-between;
   }
   
   .review p {
@@ -914,22 +932,41 @@
     color: var(--text-secondary);
     margin-bottom: var(--space-xs);
     display: -webkit-box;
-    -webkit-line-clamp: 5;
-    line-clamp: 5;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
   
   /* Quote icon for reviews */
   .review-quote-icon {
-    position: absolute;
-    top: var(--space-xs);
-    left: var(--space-xs);
     color: var(--primary-light);
     font-size: var(--font-size-xl);
     opacity: 0.5;
+    margin-right: var(--space-xs);
+    vertical-align: middle;
+    display: inline-block;
+    position: relative;
+    top: -0.3em; /* Raise the icon by about half a line */
   }
   
+  .review-header {
+    font-weight: bold;
+    color: var(--text-secondary);
+    font-size: var(--font-size-md);
+    margin-bottom: var(--space-xs);
+  }
+
+  .review-text {
+    font-size: var(--font-size-md);
+    color: var(--text-secondary);
+    margin-bottom: var(--space-xs);
+    align-items: flex-start;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.5;
+    overflow-y: auto;
+    /* NO display: -webkit-box, -webkit-line-clamp, etc. here! */
+  }
+
   /* Adjust text positioning to accommodate icon */
   .review p:first-of-type {
     margin-left: var(--space-lg);
@@ -974,18 +1011,26 @@
   /* Show All Reviews Button */
   .show-all-reviews {
     position: absolute;
-    height: 34px;
-    width: 130px;
-    bottom: 20px;
-    right: 20px;
+    height: 44px; /* Increased height */
+    min-width: 160px; /* Increased width */
+    bottom: 8px;
+    right: 16px;
     background-color: var(--primary);
     color: var(--text-on-primary);
-    font-size: var(--font-size-xs);
-    padding: var(--space-xxs) var(--space-sm);
-    border-radius: var(--radius-sm);
+    font-size: var(--font-size-md); /* Bigger font */
+    font-weight: 600;
+    padding: 0 var(--space-md);
+    border-radius: var(--radius-md);
     cursor: pointer;
     box-shadow: var(--shadow-sm);
     z-index: 20;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--transition-fast), transform var(--transition-fast);
   }
   
   .show-all-reviews:hover {
@@ -1093,6 +1138,15 @@
     padding: var(--space-md);
     border-bottom: 1px solid var(--border);
     margin-bottom: var(--space-md);
+  }
+
+  .modal-review .review-text {
+    display: block;
+    overflow: visible;
+    white-space: normal;
+    word-break: break-word;
+    font-size: var(--font-size-md);
+    line-height: 1.6;
   }
   
   .modal-review:last-child {
@@ -1359,6 +1413,28 @@
   
   /* Responsive adjustments */
   @media (max-width: 768px) {
+    .results-grid {
+      grid-template-columns: 1fr; /* One card per row on mobile*/
+    }
+    
+    .reviews-container {
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .review {
+      font-size: var(--font-size-md);
+      min-width: 0;
+      flex: 1 1 100%;
+      max-width: 100%;
+      height: auto;
+      min-height: 100px;
+    }
+
+    .result-card {
+      min-height: 320px;
+      max-width: 100%;
+    }
+
     .footer-columns {
       flex-direction: column;
       gap: var(--space-lg);
@@ -1366,6 +1442,15 @@
     
     .footer-column {
       width: 100%;
+    }
+
+    .show-all-reviews {
+      min-width: 90vw;
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      bottom: 8px;
+      font-size: var(--font-size-md);
     }
   }
   
