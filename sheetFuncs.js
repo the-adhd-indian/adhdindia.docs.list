@@ -1,4 +1,4 @@
-const BACKEND_SCRIPT_URL =   "https://script.google.com/macros/s/AKfycbwOy0YQamS4aDFMrvRTNBrANJpKkONHlABEE7N0cwUVkC17dkKhlGvqMm0dNMicMuH88w/exec"; // Replace with your Google Apps Script Web App URL
+const BACKEND_SCRIPT_URL =   "https://script.google.com/macros/s/AKfycbz1CJ1ptnMgFiPO1RaO2cayHTY_Bgrk0pRYgSi2YFF8gmCIyArPllQQaXwO2t5D8l5SmA/exec"; // Replace with your Google Apps Script Web App URL
 
 /**
  * Fetch dropdown data for cities, professions, and modes
