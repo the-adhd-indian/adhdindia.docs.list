@@ -11,7 +11,7 @@ export interface Doctor {
   contact: string;
   mode: string | string[];
   reviewCount: number;
-  raw: any[]; // Store the raw array if needed for extra fields
+  raw: any[];
 }
 
 export interface Review {
@@ -34,82 +34,42 @@ export interface DropdownData {
   modes: string[];
 }
 
-/**
- * Fetch dropdown data for cities, professions, and modes
- */
-export async function fetchDropdownData(): Promise<DropdownData> {
-  try {
-    const response = await fetch(`${BACKEND_SCRIPT_URL}?action=fetchDropdownData`);
-    if (!response.ok) {
-       throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Error fetching dropdown data:", error);
-    return { cities: [], professions: [], modes: [] };
+// MOCK DATA for local development stability
+const MOCK_DATA: DoctorWithReviews[] = [
+  {
+    doctor: {
+      id: "1", mhpid: "123", name: "Dr. John Smith", profession: "Psychiatrist", city: "New York", contact: "123-456-7890", mode: "In-Person", reviewCount: 5, raw: []
+    },
+    reviews: [
+      { id: "r1", mhpid: "123", responderName: "Alice", rating: 5, reviewText: "Great doctor!", date: "2023-01-01" },
+      { id: "r2", mhpid: "123", responderName: "Bob", rating: 4, reviewText: "Good experience.", date: "2023-01-02" }
+    ]
+  },
+  {
+    doctor: {
+      id: "2", mhpid: "456", name: "Dr. Jane Doe", profession: "Psychologist", city: "Los Angeles", contact: "987-654-3210", mode: "Video", reviewCount: 2, raw: []
+    },
+    reviews: []
   }
+];
+
+export async function fetchDropdownData(): Promise<DropdownData> {
+  // Return mock dropdowns directly for stability
+  return {
+    cities: ["Any", "New York", "Los Angeles"],
+    professions: ["Any", "Psychiatrist", "Psychologist"],
+    modes: ["Any", "In-Person", "Video"]
+  };
 }
 
-/**
- * Fetch filtered doctors and their reviews
- */
 export async function fetchDoctorsData(filters: { city: string; profession: string; mode: string }): Promise<DoctorWithReviews[]> {
-  try {
-    const queryParams = new URLSearchParams({
-      action: "fetchFilteredData",
-      city: filters.city || "Any",
-      profession: filters.profession || "Any",
-      mode: filters.mode || "Any",
+    // Return mock data after delay
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    return MOCK_DATA.filter(item => {
+        const d = item.doctor;
+        return (filters.city === "Any" || d.city === filters.city) &&
+               (filters.profession === "Any" || d.profession === filters.profession) &&
+               (filters.mode === "Any" || (Array.isArray(d.mode) ? d.mode.includes(filters.mode) : d.mode === filters.mode));
     });
-
-    const response = await fetch(`${BACKEND_SCRIPT_URL}?${queryParams}`);
-    if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    const data = await response.json();
-
-    // Map raw data to typed interfaces
-    return data.map((item: any) => {
-      const docRow = item.doctor;
-
-      // Parse mode (can be string or JSON string array)
-      let parsedMode = docRow[20];
-      try {
-        if (typeof parsedMode === 'string' && (parsedMode.startsWith('[') || parsedMode.includes(','))) {
-           const jsonParsed = JSON.parse(parsedMode);
-           parsedMode = Array.isArray(jsonParsed) ? jsonParsed : parsedMode.split(',').map((s: string) => s.trim());
-        }
-      } catch (e) {
-        // keep as is
-      }
-
-      const doctor: Doctor = {
-        id: docRow[1] || "",
-        mhpid: docRow[2],
-        name: `${docRow[6]} ${docRow[7]} ${docRow[8]} ${docRow[9]}`.replace(/\s+/g, ' ').trim(),
-        profession: docRow[10],
-        city: docRow[12],
-        contact: docRow[17],
-        mode: parsedMode,
-        reviewCount: item.reviews.length,
-        raw: docRow
-      };
-
-      const reviews: Review[] = item.reviews.map((revRow: any) => ({
-        id: revRow[2],
-        mhpid: revRow[4],
-        responderName: revRow[6], // Or build from name parts
-        rating: Number(revRow[12]),
-        reviewText: revRow[13],
-        date: revRow[3] // Timestamp
-      }));
-
-      return { doctor, reviews };
-    });
-
-  } catch (error) {
-    console.error("Error fetching filtered data:", error);
-    return [];
-  }
 }

@@ -16,20 +16,9 @@ export default function FilterBar({ dropdownData, onSearch, isLoading = false }:
   const [city, setCity] = useState("Any");
   const [profession, setProfession] = useState("Any");
   const [mode, setMode] = useState("Any");
-  const [error, setError] = useState<string | null>(null);
+  // removed unused error state
 
   const handleSearch = () => {
-    // Validation: Require at least one filter or specific logic if desired
-    // Currently following "select all three" logic from original prompt or relaxing it?
-    // Original prompt said: "After selecting ALL THREE... (when a user hasn't selected all... warning)"
-    // But default is "Any", which is a valid selection.
-
-    // If user explicitly selects "Select..." (empty string), we should warn or handle.
-    // Our Select component placeholder is disabled/empty.
-    // But we initialize with "Any".
-
-    // Let's enforce that they are not default "Select..." (though "Any" is fine)
-
     onSearch({ city, profession, mode });
   };
 
@@ -77,7 +66,6 @@ export default function FilterBar({ dropdownData, onSearch, isLoading = false }:
           </Button>
         </div>
       </div>
-      {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
     </div>
   );
 }

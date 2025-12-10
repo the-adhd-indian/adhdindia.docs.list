@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { fetchDropdownData, fetchDoctorsData, DropdownData, DoctorWithReviews } from '@/lib/api';
+import { fetchDropdownData, fetchDoctorsData, DropdownData, DoctorWithReviews, Doctor } from '@/lib/api';
 import FilterBar from '@/components/home/FilterBar';
 import ResultsGrid from '@/components/home/ResultsGrid';
 import { Loader2 } from 'lucide-react';
@@ -9,13 +9,13 @@ import ReviewFlow from '@/components/reviews/ReviewFlow';
 
 export default function Home() {
   const [dropdownData, setDropdownData] = useState<DropdownData>({ cities: [], professions: [], modes: [] });
-  const [doctors, setDoctors] = useState<DoctorWithReviews[]>([]);
-  const [isLoadingDropdowns, setIsLoadingDropdowns] = useState(true);
+  // Doctors are now DoctorWithReviews
+  const [doctorsWithReviews, setDoctorsWithReviews] = useState<DoctorWithReviews[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
   // Modals state
-  const [selectedDoctorForReview, setSelectedDoctorForReview] = useState<any | null>(null);
+  const [selectedDoctorForReview, setSelectedDoctorForReview] = useState<Doctor | null>(null);
 
   useEffect(() => {
     async function loadDropdowns() {
@@ -24,8 +24,6 @@ export default function Home() {
         setDropdownData(data);
       } catch (error) {
         console.error("Failed to load dropdowns", error);
-      } finally {
-        setIsLoadingDropdowns(false);
       }
     }
     loadDropdowns();
@@ -36,7 +34,7 @@ export default function Home() {
     setHasSearched(true);
     try {
       const data = await fetchDoctorsData(filters);
-      setDoctors(data);
+      setDoctorsWithReviews(data);
     } catch (error) {
       console.error("Search failed", error);
     } finally {
@@ -44,25 +42,28 @@ export default function Home() {
     }
   };
 
-  const handleAddReview = (doctor: any) => {
+  const handleReviewClick = (doctor: Doctor) => {
     setSelectedDoctorForReview(doctor);
   };
 
-  const handleUpdateInfo = (doctor: any) => {
-    // Placeholder for update info logic
-    alert("Update Info feature coming soon!");
+  // Mock add/update handlers for results grid
+  const handleAddReview = (doctor: Doctor) => {
+     setSelectedDoctorForReview(doctor);
+  };
+
+  const handleUpdateInfo = (doctor: Doctor) => {
+    console.log("Update info for", doctor.id);
   };
 
   return (
     <div className="min-h-screen bg-gray-50 pb-20">
       {/* Hero Section */}
-      <section className="bg-hero-bg text-white pt-20 pb-32 px-4 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+      <section className="bg-gradient-to-r from-primary to-secondary text-white pt-20 pb-32 px-4 relative overflow-hidden">
         <div className="container mx-auto text-center relative z-10">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 tracking-tight leading-tight">
-            Find the right <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">ADHD Expert</span> for you
+            Find the right <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-200 to-pink-200">ADHD Expert</span> for you
           </h1>
-          <p className="text-lg md:text-xl text-purple-200 max-w-2xl mx-auto mb-8 font-light">
+          <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto mb-8 font-light">
             Community-verified doctors, authentic reviews, and a safe space to find the help you deserve.
           </p>
         </div>
@@ -81,7 +82,7 @@ export default function Home() {
       <div className="container mx-auto px-4 mt-12">
         {hasSearched ? (
            <ResultsGrid
-             data={doctors}
+             data={doctorsWithReviews}
              loading={isSearching}
              onAddReview={handleAddReview}
              onUpdateInfo={handleUpdateInfo}
