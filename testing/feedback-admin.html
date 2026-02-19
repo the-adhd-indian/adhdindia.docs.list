@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Admin | ADHD Friendly Psychs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Lexend:wght@400;500;600&display=swap">
+    
+    <!-- Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="./assets/logo/adhd-logo-static.png" type="image/gif">
+    
+    <style>
+        body {
+            background: var(--admin-bg);
+            color: var(--admin-text);
+        }
+
+        .feedback-page {
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .auth-container {
+            min-height: calc(100vh - 160px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl);
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 16px;
+            padding: var(--space-2xl);
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(94, 53, 177, 0.2);
+            border: 2px solid var(--primary);
+        }
+
+        .auth-card h1 {
+            text-align: center;
+            margin-bottom: var(--space-md);
+            color: var(--text) !important;
+        }
+
+        .auth-card p {
+            text-align: center;
+            color: var(--text-secondary) !important;
+            margin-bottom: var(--space-xl);
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: var(--space-md);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            color: var(--text) !important;
+            font-size: 1rem;
+            margin-bottom: var(--space-md);
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: var(--space-md);
+            background: var(--primary);
+            color: white !important;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .auth-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .error-message {
+            color: var(--error) !important;
+            text-align: center;
+            margin-top: var(--space-md);
+            display: none;
+        }
+
+        .feedback-container {
+            display: none;
+            padding: var(--space-2xl) 0;
+            min-height: calc(100vh - 160px);
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-xl);
+        }
+
+        .feedback-header h1 {
+            color: var(--text) !important;
+        }
+
+        .feedback-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .stat-card {
+            background: var(--admin-card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid var(--admin-plum);
+            box-shadow: 0 2px 8px var(--admin-shadow);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: var(--admin-text-light);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card p {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--admin-plum);
+            margin: 0;
+        }
+
+        .feedback-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+        }
+
+        .feedback-item {
+            background: var(--admin-card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 2px solid var(--admin-border);
+            transition: all 0.3s ease;
+        }
+
+        .feedback-item:hover {
+            border-color: var(--admin-plum);
+            box-shadow: 0 4px 12px var(--admin-shadow);
+        }
+
+        .feedback-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-sm);
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        .feedback-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: white !important;
+        }
+
+        .category-bug { background: var(--error); }
+        .category-review { background: var(--success); }
+        .category-suggestion { background: var(--info); }
+        .category-direct { background: #8a2be2; }
+
+        .feedback-meta {
+            display: flex;
+            gap: var(--space-md);
+            font-size: 0.875rem;
+            color: var(--text-tertiary) !important;
+            flex-wrap: wrap;
+        }
+
+        .feedback-message {
+            color: var(--admin-text);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: var(--admin-bg);
+            border-radius: 8px;
+        }
+
+        .feedback-username {
+            font-weight: 600;
+            color: var(--admin-plum);
+        }
+
+        .feedback-id {
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            color: var(--admin-text-muted);
+        }
+
+        .logout-btn {
+            padding: var(--space-sm) var(--space-md);
+            background: var(--error);
+            color: white !important;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: var(--space-sm);
+            margin-bottom: var(--space-lg);
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.25rem;
+            border: 2px solid var(--admin-border);
+            background: var(--admin-card-bg);
+            color: var(--admin-text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--admin-plum);
+        }
+
+        .filter-btn.active {
+            background: var(--admin-plum);
+            color: white;
+            border-color: var(--admin-plum);
+        }
+    </style>
+        <script src="../backend/config.js"></script>
+
+<body data-theme="light" data-font="standard" data-sound="off">
+
+    <!-- Password Protection Overlay -->
+    <div id="password-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(94, 53, 177, 0.95); z-index: 99999; display: flex; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: 16px; max-width: 400px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.3);">
+            <h2 style="color: #5e35b1; margin-bottom: 1rem; text-align: center;">🔒 Protected Page</h2>
+            <p style="color: #666; margin-bottom: 1.5rem; text-align: center;">This page is password protected.</p>
+            <input type="password" id="admin-password" placeholder="Enter password" style="width: 100%; padding: 0.875rem; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem;" />
+            <button id="submit-password" style="width: 100%; padding: 0.875rem; background: #5e35b1; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">Unlock</button>
+            <p id="password-error" style="color: #ef4444; margin-top: 0.75rem; text-align: center; display: none; font-size: 0.875rem;">Incorrect password. Try again.</p>
+        </div>
+    </div>
+
+    <div id="main-content" style="display: none;">
+
+    <main class="feedback-page" style="padding-top: 1rem;">
+        <!-- Auth Screen -->
+        <div class="auth-container" id="auth-screen">
+            <div class="auth-card">
+                <h1>🔐 Feedback Admin</h1>
+                <p>Enter your admin key to view feedback submissions</p>
+                <input type="password" class="auth-input" id="admin-key-input" placeholder="Enter admin key...">
+                <button class="auth-btn" id="auth-btn">Unlock</button>
+                <p class="error-message" id="error-message">❌ Invalid key. Try again!</p>
+            </div>
+        </div>
+
+        <!-- Feedback Dashboard -->
+        <div class="feedback-container" id="feedback-dashboard">
+            <div class="container">
+                <div class="feedback-header">
+                    <h1>📬 Feedback Dashboard</h1>
+                    <button class="logout-btn" id="logout-btn">Logout</button>
+                </div>
+
+                <div class="feedback-stats">
+                    <div class="stat-card">
+                        <h3>Total Submissions</h3>
+                        <p id="total-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>🐛 Bugs</h3>
+                        <p id="bug-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>💬 Reviews</h3>
+                        <p id="review-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>💡 Suggestions</h3>
+                        <p id="suggestion-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>📨 Direct Messages</h3>
+                        <p id="direct-count">0</p>
+                    </div>
+                </div>
+
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="bug">🐛 Bugs</button>
+                    <button class="filter-btn" data-filter="review">💬 Reviews</button>
+                    <button class="filter-btn" data-filter="suggestion">💡 Suggestions</button>
+                    <button class="filter-btn" data-filter="direct">📨 Direct</button>
+                </div>
+
+                <div class="feedback-list" id="feedback-list">
+                    <p style="text-align: center; color: var(--text-secondary);">Loading feedback...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======= FOOTER ======= -->
+    <footer>
+        <div class="container footer">
+            <div class="footer-columns">
+                <div class="footer-column">
+                    <p class="footer-tagline">
+                        Made with 💜 and occasional hyperfocus by <a href="index.html#contact-section" class="creator-link">Impulse</a>
+                    </p>
+                </div>
+                <div class="footer-column">
+                    <div class="footer-section">
+                        <h3 class="disclaimer-title">About Our Directory</h3>
+                        <p class="disclaimer">
+                            <strong>Disclaimer:</strong> All professionals have been added directly by the community members based on their personal experiences. We cannot guarantee specific outcomes. Only use this as a starting point to look for best professionals for you.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./testing/supabase-browser.js"></script>
+    <script src="./backend/backend-wrapper.js"></script>
+    <script type="module" src="./accessibility.js"></script>
+    <script type="module" src="./animations.js"></script>
+    <script type="module">
+        const ADMIN_KEY = 'adhd-feedback-admin-2026';
+        let currentFilter = 'all';
+        let allFeedback = [];
+
+        // Wait for Supabase to be ready
+        function waitForSupabase() {
+            return new Promise((resolve) => {
+                if (window.supabaseAPI) {
+                    resolve();
+                } else {
+                    setTimeout(() => waitForSupabase().then(resolve), 100);
+                }
+            });
+        }
+
+        // Check if already authenticated
+        const isAuthenticated = sessionStorage.getItem('feedback_admin_auth') === 'true';
+        if (isAuthenticated) {
+            waitForSupabase().then(() => showDashboard());
+        }
+
+        // Authentication
+        document.getElementById('auth-btn').addEventListener('click', authenticate);
+        document.getElementById('admin-key-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') authenticate();
+        });
+
+        function authenticate() {
+            const keyInput = document.getElementById('admin-key-input');
+            const errorMsg = document.getElementById('error-message');
+            
+            if (keyInput.value === ADMIN_KEY) {
+                sessionStorage.setItem('feedback_admin_auth', 'true');
+                errorMsg.style.display = 'none';
+                waitForSupabase().then(() => showDashboard());
+            } else {
+                errorMsg.style.display = 'block';
+                keyInput.value = '';
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('feedback-dashboard').style.display = 'block';
+            loadFeedback();
+        }
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            sessionStorage.removeItem('feedback_admin_auth');
+            location.reload();
+        });
+
+        // Load feedback from Supabase
+        async function loadFeedback() {
+            try {
+                if (!window.supabaseAPI) {
+                    throw new Error('Supabase not initialized');
+                }
+
+                const { data, error } = await window.supabaseAPI
+                    .from('user_feedback')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                allFeedback = data || [];
+                updateStats();
+                displayFeedback(currentFilter);
+            } catch (error) {
+                console.error('Error loading feedback:', error);
+                document.getElementById('feedback-list').innerHTML = `
+                    <p style="text-align: center; color: var(--error);">
+                        ❌ Error loading feedback: ${error.message}
+                    </p>
+                `;
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('total-count').textContent = allFeedback.length;
+            document.getElementById('bug-count').textContent = allFeedback.filter(f => f.category === 'bug').length;
+            document.getElementById('review-count').textContent = allFeedback.filter(f => f.category === 'review').length;
+            document.getElementById('suggestion-count').textContent = allFeedback.filter(f => f.category === 'suggestion').length;
+            document.getElementById('direct-count').textContent = allFeedback.filter(f => f.category === 'direct').length;
+        }
+
+        // Display feedback
+        function displayFeedback(filter) {
+            const feedbackList = document.getElementById('feedback-list');
+            const filtered = filter === 'all' ? allFeedback : allFeedback.filter(f => f.category === filter);
+
+            if (filtered.length === 0) {
+                feedbackList.innerHTML = '<p style="text-align: center; color: var(--text-secondary);">No feedback found.</p>';
+                return;
+            }
+
+            feedbackList.innerHTML = filtered.map(feedback => `
+                <div class="feedback-item">
+                    <div class="feedback-header-row">
+                        <span class="feedback-category category-${feedback.category}">
+                            ${feedback.category.toUpperCase()}
+                        </span>
+                        <div class="feedback-meta">
+                            ${feedback.feedback_id ? `<span class="feedback-id">#${feedback.feedback_id}</span>` : ''}
+                            <span>${new Date(feedback.created_at).toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <div class="feedback-message">${feedback.message}</div>
+                    <div class="feedback-username">From: ${feedback.username}</div>
+                </div>
+            `).join('');
+        }
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentFilter = this.dataset.filter;
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                displayFeedback(currentFilter);
+            });
+        });
+    </script>
+
+    <script>
+        // Password Protection
+        const correctPassword = window.CONFIG.ADMIN_PASSWORD;
+        
+        function simpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString();
+        }
+
+        // Check if already authenticated OR in iframe from admin
+        const inIframe = window.self !== window.top;
+        const adminAuth = sessionStorage.getItem(window.CONFIG.ADMIN_AUTH_KEY);
+        
+        // Hide password if admin is authenticated (with or without iframe)
+        if (adminAuth || (inIframe && adminAuth)) {
+            document.getElementById('password-overlay').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+        }
+        
+        // Listen for auth message from parent admin window
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'ADMIN_AUTH' && event.data.authenticated) {
+                document.getElementById('password-overlay').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            }
+        });
+
+        document.getElementById('admin-password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('submit-password').click();
+            }
+        });
+
+        document.getElementById('submit-password').addEventListener('click', function() {
+            const password = document.getElementById('admin-password').value;
+            if (password === correctPassword) {
+                sessionStorage.setItem(window.CONFIG.ADMIN_AUTH_KEY, simpleHash(correctPassword));
+                document.getElementById('password-overlay').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+            } else {
+                document.getElementById('password-error').style.display = 'block';
+                document.getElementById('admin-password').value = '';
+                document.getElementById('admin-password').focus();
+            }
+        });
+
+        // Auto-focus password input
+        document.getElementById('admin-password').focus();
+    </script>
+</body>
+</html>

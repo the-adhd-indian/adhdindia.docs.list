@@ -1,0 +1,43 @@
+# Prompts
+
+Alright so here's the first two rows of my sheet in Google Sheets
+1. db_doctorsList
+MHP ID	Timestamp	Responder Name	Responder City	Prefix	First Name	Middle Name	Last Name	City	Professional Title	Consultation Mode	If Online, which Platform / Website	Address	Contact Info	Consultation Charges	ADHD Diagnosis Type	Diagnosis Charges	Prescribe Stimulants	Accepts Previous Diagnosis	Adult ADHD Specialist	Average Rating										
+MHP0001	10/19/2021 11:54:05	Vaidehi	Mumbai	Dr.	Anjali		Karira	Mumbai	Psychiatrist	Both	Have noticed on Practo,( but it's good to ask.)	Dr. Farooquis Polyclinic - Bandra West, St. Martin's Road, Off Turner Road, Landmark : Near Popley Jewelers	9769432208	1500/- (better to confirm)	Yes, but they only do a provisional diagnosis of ADHD (They write it on the prescription.)	I wasn't diagnosed by Dr. Anjali, although she can get in touch with a psychologist who conducts test, also on enquiry the charges for assessment were reported 1,500/-	I don't know.	I don't know.	Don't know											
+
+2. db_reviewsRatings
+Review ID	Doctor ID	Timestamp	Responder Name	Prefix	First Name	Middle Name	Last Name	Rating	Review	Self Promotion	DATEVALUE																				
+R0001	MHP0001	10/19/2021 11:54:05	Vaidehi	Dr.	Anjali		Karira		Its too soon to tell. Although up until now, she's been very approachable, one doesn't have to hesitate, listens patiently and is interrogative. Openly discusses medicine options.		44,488.49589120370																				
+
+3. db_preprocessing
+Sl. No.	CitiesList	PsychList	ModeList																							
+1	Mumbai	Psychiatrist	Both																							
+2	New Delhi	Neuropsychologist	Online																							
+3	Bangalore	Psychologist	Offline																							
+4	Chennai	Neuropsychiatrist																								
+5	Gurgaon																									
+
+
+Now I want you to do a few things
+1. Make 3 files - main.js - for the main interactions on the frontend. sheetFuncs.js - for the frontend sheet funcs that talk to the backend, Google Apps Script funcs - which process the queries from frontend and respond with the data from the sheets. (Also tell me how to connect Sheets with the Google Apps Script)
+
+Using this structure, I want you to make these functionalities
+
+1. Dynamically fetch the list of CitiesList, PsychList and ModeList from the sheets, to show as items in dropdown menu in filter section so that user can always have updated filter options - this functionality runs when the page is loaded
+
+2. After selecting ALL THREE of the filter criteria (when a user hasn't selected aall the three, then small warning text in red below the filter row saying that user has to select all filters)
+and clicks on the Search Database button next to it - it calls a func in main which calls a func in sheetFuncs.js which calls backend which fetches data from the sheets, based on the criteria, and using the output from main.js's func - populate the results div with each result card for each doctor
+
+3. For each doctor fetched, populate the reviews container from the sheet db_reviewsRatings and show within each doctor's card.
+
+Tell me the entire flow and file structure, and then tell me how to connect the sheetFuncs to backend and backend to sheets API and how to test out the connections
+
+
+
+Prompt for the Add Review modal
+- Features
+- When user clicks on the Add Review associated with a Psych (in the doc card of the psych), the MHP ID is also stored
+- The modal pops up - But to add a review, the user must login using gmail or email/password - Recreate the Login modal. And when user has successfully logged in, go to the next screen. And also add logic that if the user has already logged in, then the user skips this process. 
+- In the 2nd screen - Have a text input to ask for their Name (or alias or username works too) And below it write, we asked you to login so that we can follow up and get more details from you (and prevent spam reviews)
+- On the 3rd screen - using the MHP ID (and the data that was actually collected during filter, if not we can fetch the doctor's data again - we just gotta make another func in sheetFuncs.js and backend.gs to fetch doctor data by ID) we display the doctor's name, profession, location, and then below it, we have a field: Leave a Review (and have some explainer saying that this will help other people find better doctors and asses if its the right fit for them or not), and then 5 star rating row below it. And then, a Submit Review Button below it that the user can click on to submit. Review and Star Rating both are mandatory.
+- When the user clicks on the submit button - then write a func for SheetFuncs which talks to backend (which has a function to add this comment to the db_reviewsRatings sheet of the connected sheets file.)

@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backend Performance Testing</title>
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <script src="../backend/config.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        
+        header p {
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+        
+        .connection-status {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .status-card {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #333;
+        }
+        
+        .status-card h3 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .status-indicator {
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        
+        .status-indicator.connected {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+        
+        .status-indicator.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+        
+        .status-indicator.testing {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+        
+        .test-section {
+            background: #2a2a2a;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .test-header {
+            background: #333;
+            padding: 15px 20px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .test-header h2 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+        
+        .test-header p {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        .test-body {
+            padding: 20px;
+        }
+        
+        .input-group {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        .input-group select,
+        .input-group input {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .result-card {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            padding: 15px;
+        }
+        
+        .result-card h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #333;
+            font-size: 0.9rem;
+        }
+        
+        .metric:last-child {
+            border-bottom: none;
+        }
+        
+        .metric-label {
+            color: #aaa;
+        }
+        
+        .metric-value {
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .status-success {
+            color: #10b981;
+        }
+        
+        .status-error {
+            color: #ef4444;
+        }
+        
+        .status-pending {
+            color: #f59e0b;
+        }
+        
+        .console-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #000;
+            border-top: 2px solid #333;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        
+        .console-header {
+            background: #1a1a1a;
+            padding: 8px 15px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .console-header h3 {
+            font-size: 0.9rem;
+            color: #10b981;
+        }
+        
+        .console-output {
+            padding: 10px 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: #0f0;
+        }
+        
+        .console-line {
+            margin-bottom: 4px;
+        }
+        
+        .console-timestamp {
+            color: #666;
+            margin-right: 8px;
+        }
+        
+        .console-type-log {
+            color: #0f0;
+        }
+        
+        .console-type-error {
+            color: #f00;
+        }
+        
+        .console-type-warn {
+            color: #ff0;
+        }
+        
+        .console-type-info {
+            color: #0ff;
+        }
+        
+        .main-content {
+            padding-bottom: 270px;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .btn-clear {
+            background: #ef4444;
+        }
+        
+        .btn-clear:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <!-- Password Protection Overlay -->
+    <div id="password-overlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 26, 26, 0.98); z-index: 99999; display: flex; align-items: center; justify-content: center;">
+        <div style="background: #2a2a2a; padding: 2rem; border-radius: 16px; max-width: 400px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.5); border: 2px solid #444;">
+            <h2 style="color: #00ff88; margin-bottom: 1rem; text-align: center;">🔒 Testing Environment</h2>
+            <p style="color: #aaa; margin-bottom: 1.5rem; text-align: center;">Password required for access.</p>
+            <input type="password" id="test-password" placeholder="Enter password" style="width: 100%; padding: 0.875rem; background: #1a1a1a; border: 2px solid #444; border-radius: 8px; font-size: 1rem; margin-bottom: 1rem; color: white;" />
+            <button id="submit-test-password" style="width: 100%; padding: 0.875rem; background: #00ff88; color: #1a1a1a; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">Access Testing</button>
+            <p id="test-password-error" style="color: #ff4444; margin-top: 0.75rem; text-align: center; display: none; font-size: 0.875rem;">Incorrect password. Try again.</p>
+        </div>
+    </div>
+
+    <div id="main-content" style="display: none;">
+    <div class="container">
+        <header>
+            <h1>🚀 Backend Performance Testing</h1>
+            <p>Compare Supabase vs Google Sheets API Response Times</p>
+            
+            <div class="connection-status">
+                <div class="status-card">
+                    <h3>🔵 Supabase Connection</h3>
+                    <div class="status-indicator testing" id="supabase-connection">⏳ Testing...</div>
+                    <div style="margin-top: 5px; font-size: 0.85rem; color: #666;" id="supabase-latency">Latency: -</div>
+                </div>
+                <div class="status-card">
+                    <h3>🟢 Google Sheets Connection</h3>
+                    <div class="status-indicator testing" id="sheets-connection">⏳ Testing...</div>
+                    <div style="margin-top: 5px; font-size: 0.85rem; color: #666;" id="sheets-latency">Latency: -</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            
+            <!-- TEST SECTION 1: Dropdown Data -->
+            <div class="test-section">
+                <div class="test-header">
+                    <h2>📋 Test 1: Dropdown Data</h2>
+                    <p>Fetches cities, professions, and modes for filter dropdowns</p>
+                </div>
+                <div class="test-body">
+                    <div class="button-group">
+                        <button onclick="testDropdownSupabase()">🔵 Test Supabase</button>
+                        <button onclick="testDropdownSheets()">🟢 Test Google Sheets</button>
+                        <button onclick="testDropdownCompare()">🔄 Compare Both</button>
+                    </div>
+                    <div class="results-grid">
+                        <div id="dropdown-supabase"></div>
+                        <div id="dropdown-sheets"></div>
+                    </div>
+                    <div id="dropdown-comparison" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+
+            <!-- TEST SECTION 2: Filtered Search -->
+            <div class="test-section">
+                <div class="test-header">
+                    <h2>🔍 Test 2: Filtered Professional Search</h2>
+                    <p>Search professionals with filters</p>
+                </div>
+                <div class="test-body">
+                    <div class="input-group">
+                        <label>City:</label>
+                        <select id="filter-city">
+                            <option value="">All Cities</option>
+                        </select>
+                        
+                        <label>Profession:</label>
+                        <select id="filter-profession">
+                            <option value="">All Professions</option>
+                        </select>
+                        
+                        <label>Mode:</label>
+                        <select id="filter-mode">
+                            <option value="">All Modes</option>
+                        </select>
+                    </div>
+                    <div class="button-group">
+                        <button onclick="testFilteredSupabase()">🔵 Test Supabase</button>
+                        <button onclick="testFilteredSheets()">🟢 Test Google Sheets</button>
+                        <button onclick="testFilteredCompare()">🔄 Compare Both</button>
+                    </div>
+                    <div class="results-grid">
+                        <div id="filtered-supabase"></div>
+                        <div id="filtered-sheets"></div>
+                    </div>
+                    <div id="filtered-comparison" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+
+            <!-- TEST SECTION 3: Single Professional -->
+            <div class="test-section">
+                <div class="test-header">
+                    <h2>👤 Test 3: Single Professional by ID</h2>
+                    <p>Fetch a single professional record with reviews</p>
+                </div>
+                <div class="test-body">
+                    <div class="input-group">
+                        <label>MHP ID:</label>
+                        <input type="text" id="single-mhpid" value="MHP0001" placeholder="Enter MHP ID">
+                    </div>
+                    <div class="button-group">
+                        <button onclick="testSingleSupabase()">🔵 Test Supabase</button>
+                        <button onclick="testSingleSheets()">🟢 Test Google Sheets</button>
+                        <button onclick="testSingleCompare()">🔄 Compare Both</button>
+                    </div>
+                    <div class="results-grid">
+                        <div id="single-supabase"></div>
+                        <div id="single-sheets"></div>
+                    </div>
+                    <div id="single-comparison" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FIXED CONSOLE AT BOTTOM -->
+        <div class="console-section">
+            <div class="console-header">
+                <h3>📟 Console Output</h3>
+                <button class="btn-clear" onclick="clearConsole()">Clear</button>
+            </div>
+            <div class="console-output" id="console-output"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./testing/supabase-browser.js"></script>
+    <script src="./backend/backend-wrapper.js"></script>
+    <script>
+        // Console logging function
+        function consoleLog(message, type = 'log') {
+            const output = document.getElementById('console-output');
+            const line = document.createElement('div');
+            line.className = `console-line console-type-${type}`;
+            line.innerHTML = `<span class="console-timestamp">[${new Date().toLocaleTimeString()}]</span> ${message}`;
+            output.appendChild(line);
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+            consoleLog('Console cleared', 'info');
+        }
+
+        // Test connections on page load
+        async function testConnections() {
+            consoleLog('🧪 Testing backend connections...', 'info');
+            
+            // Test Supabase
+            try {
+                const supabaseStart = performance.now();
+                await window.supabaseAPI.fetchDropdownData();
+                const latency = Math.round(performance.now() - supabaseStart);
+                document.getElementById('supabase-connection').textContent = '✅ Connected';
+                document.getElementById('supabase-connection').className = 'status-indicator connected';
+                document.getElementById('supabase-latency').textContent = `Latency: ${latency}ms`;
+                consoleLog(`✅ Supabase connection successful (${latency}ms)`, 'log');
+            } catch (error) {
+                document.getElementById('supabase-connection').textContent = '❌ Failed';
+                document.getElementById('supabase-connection').className = 'status-indicator error';
+                consoleLog(`❌ Supabase connection failed: ${error.message}`, 'error');
+            }
+            
+            // Test Google Sheets
+            try {
+                const sheetsStart = performance.now();
+                BackendWrapper.switchBackend('sheets');
+                await BackendWrapper.fetchDropdownData();
+                const latency = Math.round(performance.now() - sheetsStart);
+                document.getElementById('sheets-connection').textContent = '✅ Connected';
+                document.getElementById('sheets-connection').className = 'status-indicator connected';
+                document.getElementById('sheets-latency').textContent = `Latency: ${latency}ms`;
+                consoleLog(`✅ Google Sheets connection successful (${latency}ms)`, 'log');
+            } catch (error) {
+                document.getElementById('sheets-connection').textContent = '❌ Failed';
+                document.getElementById('sheets-connection').className = 'status-indicator error';
+                consoleLog(`❌ Google Sheets connection failed: ${error.message}`, 'error');
+            }
+            
+            // Switch back to supabase as default
+            BackendWrapper.switchBackend('supabase');
+        }
+
+        // TEST 1: Dropdown Data Functions
+        async function testDropdownSupabase() {
+            consoleLog('🔵 [Supabase] Testing Dropdown Data...', 'info');
+            document.getElementById('dropdown-supabase').innerHTML = '';
+            document.getElementById('dropdown-sheets').innerHTML = '';
+            document.getElementById('dropdown-comparison').innerHTML = '';
+            try {
+                BackendWrapper.switchBackend('supabase');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDropdownData();
+                const latency = Math.round(performance.now() - startTime);
+                
+                displayDropdownResults('supabase', result, latency);
+                consoleLog(`✅ Supabase Dropdown: ${latency}ms | Cities: ${result.cities?.length}, Professions: ${result.professions?.length}, Modes: ${result.modes?.length}`, 'log');
+                
+                populateSelect('filter-city', result.cities);
+                populateSelect('filter-profession', result.professions);
+                populateSelect('filter-mode', result.modes);
+            } catch (error) {
+                consoleLog(`❌ Supabase Dropdown Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testDropdownSheets() {
+            consoleLog('🟢 [Sheets] Testing Dropdown Data...', 'info');
+            document.getElementById('dropdown-supabase').innerHTML = '';
+            document.getElementById('dropdown-sheets').innerHTML = '';
+            document.getElementById('dropdown-comparison').innerHTML = '';
+            try {
+                BackendWrapper.switchBackend('sheets');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDropdownData();
+                const latency = Math.round(performance.now() - startTime);
+                
+                displayDropdownResults('sheets', result, latency);
+                consoleLog(`✅ Google Sheets Dropdown: ${latency}ms | Cities: ${result.cities?.length}, Professions: ${result.professions?.length}, Modes: ${result.modes?.length}`, 'log');
+            } catch (error) {
+                consoleLog(`❌ Google Sheets Dropdown Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testDropdownCompare() {
+            document.getElementById('dropdown-supabase').innerHTML = '<div style="text-align: center; padding: 40px;"><span class="spinner"></span><br/>Testing...</div>';
+            document.getElementById('dropdown-sheets').innerHTML = '<div style="text-align: center; padding: 40px;"><span class="spinner"></span><br/>Testing...</div>';
+            document.getElementById('dropdown-comparison').innerHTML = '';
+            
+            const latencies = {};
+            
+            // Test Supabase
+            try {
+                BackendWrapper.switchBackend('supabase');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDropdownData();
+                latencies.supabase = Math.round(performance.now() - startTime);
+                displayDropdownResults('supabase', result, latencies.supabase);
+                consoleLog(`✅ Supabase Dropdown: ${latencies.supabase}ms`, 'log');
+                populateSelect('filter-city', result.cities);
+                populateSelect('filter-profession', result.professions);
+                populateSelect('filter-mode', result.modes);
+            } catch (error) {
+                document.getElementById('dropdown-supabase').innerHTML = '<div class="result-card"><h3>🔵 Supabase</h3><p style="color: #ef4444;">Error: ' + error.message + '</p></div>';
+                consoleLog(`❌ Supabase Error: ${error.message}`, 'error');
+            }
+            
+            // Test Google Sheets
+            try {
+                BackendWrapper.switchBackend('sheets');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDropdownData();
+                latencies.sheets = Math.round(performance.now() - startTime);
+                displayDropdownResults('sheets', result, latencies.sheets);
+                consoleLog(`✅ Google Sheets Dropdown: ${latencies.sheets}ms`, 'log');
+            } catch (error) {
+                document.getElementById('dropdown-sheets').innerHTML = '<div class="result-card"><h3>🟢 Google Sheets</h3><p style="color: #ef4444;">Error: ' + error.message + '</p></div>';
+                consoleLog(`❌ Google Sheets Error: ${error.message}`, 'error');
+            }
+            
+            // Show comparison
+            if (latencies.supabase && latencies.sheets) {
+                showComparison('dropdown-comparison', latencies.supabase, latencies.sheets);
+            }
+        }
+
+        function displayDropdownResults(backend, data, latency) {
+            const containerId = backend === 'supabase' ? 'dropdown-supabase' : 'dropdown-sheets';
+            const emoji = backend === 'supabase' ? '🔵' : '🟢';
+            const name = backend === 'supabase' ? 'Supabase' : 'Google Sheets';
+            
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.innerHTML = `
+                <h3>${emoji} ${name}</h3>
+                <div class="metric">
+                    <span class="metric-label">Response Time</span>
+                    <span class="metric-value status-success">${latency}ms</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Cities</span>
+                    <span class="metric-value">${data.cities?.length || 0}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Professions</span>
+                    <span class="metric-value">${data.professions?.length || 0}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Modes</span>
+                    <span class="metric-value">${data.modes?.length || 0}</span>
+                </div>
+            `;
+            
+            document.getElementById(containerId).innerHTML = '';
+            document.getElementById(containerId).appendChild(card);
+        }
+
+        // TEST 2: Filtered Search Functions
+        async function testFilteredSupabase() {
+            const filters = {
+                city: document.getElementById('filter-city').value,
+                profession: document.getElementById('filter-profession').value,
+                mode: document.getElementById('filter-mode').value
+            };
+            
+            consoleLog(`🔵 [Supabase] Testing Filtered Search: ${JSON.stringify(filters)}`, 'info');
+            document.getElementById('filtered-supabase').innerHTML = '';
+            document.getElementById('filtered-sheets').innerHTML = '';
+            document.getElementById('filtered-comparison').innerHTML = '';
+            
+            try {
+                BackendWrapper.switchBackend('supabase');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDoctorsData(filters);
+                const latency = Math.round(performance.now() - startTime);
+                
+                const totalReviews = result.reduce((sum, item) => sum + (item.reviews?.length || 0), 0);
+                displayFilteredResults('supabase', result, latency, totalReviews);
+                consoleLog(`✅ Supabase Filtered: ${latency}ms | Professionals: ${result.length}, Reviews: ${totalReviews}`, 'log');
+            } catch (error) {
+                consoleLog(`❌ Supabase Filtered Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testFilteredSheets() {
+            const filters = {
+                city: document.getElementById('filter-city').value,
+                profession: document.getElementById('filter-profession').value,
+                mode: document.getElementById('filter-mode').value
+            };
+            
+            consoleLog(`🟢 [Sheets] Testing Filtered Search: ${JSON.stringify(filters)}`, 'info');
+            document.getElementById('filtered-supabase').innerHTML = '';
+            document.getElementById('filtered-sheets').innerHTML = '';
+            document.getElementById('filtered-comparison').innerHTML = '';
+            
+            try {
+                BackendWrapper.switchBackend('sheets');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDoctorsData(filters);
+                const latency = Math.round(performance.now() - startTime);
+                
+                const totalReviews = result.reduce((sum, item) => sum + (item.reviews?.length || 0), 0);
+                displayFilteredResults('sheets', result, latency, totalReviews);
+                consoleLog(`✅ Google Sheets Filtered: ${latency}ms | Professionals: ${result.length}, Reviews: ${totalReviews}`, 'log');
+            } catch (error) {
+                consoleLog(`❌ Google Sheets Filtered Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testFilteredCompare() {
+            const filters = {
+                city: document.getElementById('filter-city').value,
+                profession: document.getElementById('filter-profession').value,
+                mode: document.getElementById('filter-mode').value
+            };
+            
+            document.getElementById('filtered-supabase').innerHTML = '<div style="text-align: center; padding: 40px;"><span class="spinner"></span><br/>Testing...</div>';
+            document.getElementById('filtered-sheets').innerHTML = '<div style="text-align: center; padding: 40px;"><span class="spinner"></span><br/>Testing...</div>';
+            document.getElementById('filtered-comparison').innerHTML = '';
+            
+            const latencies = {};
+            
+            // Test Supabase
+            try {
+                BackendWrapper.switchBackend('supabase');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDoctorsData(filters);
+                latencies.supabase = Math.round(performance.now() - startTime);
+                const totalReviews = result.reduce((sum, item) => sum + (item.reviews?.length || 0), 0);
+                displayFilteredResults('supabase', result, latencies.supabase, totalReviews);
+                consoleLog(`✅ Supabase Filtered: ${latencies.supabase}ms`, 'log');
+            } catch (error) {
+                document.getElementById('filtered-supabase').innerHTML = '<div class="result-card"><h3>🔵 Supabase</h3><p style="color: #ef4444;">Error: ' + error.message + '</p></div>';
+                consoleLog(`❌ Supabase Error: ${error.message}`, 'error');
+            }
+            
+            // Test Google Sheets
+            try {
+                BackendWrapper.switchBackend('sheets');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDoctorsData(filters);
+                latencies.sheets = Math.round(performance.now() - startTime);
+                const totalReviews = result.reduce((sum, item) => sum + (item.reviews?.length || 0), 0);
+                displayFilteredResults('sheets', result, latencies.sheets, totalReviews);
+                consoleLog(`✅ Google Sheets Filtered: ${latencies.sheets}ms`, 'log');
+            } catch (error) {
+                document.getElementById('filtered-sheets').innerHTML = '<div class="result-card"><h3>🟢 Google Sheets</h3><p style="color: #ef4444;">Error: ' + error.message + '</p></div>';
+                consoleLog(`❌ Google Sheets Error: ${error.message}`, 'error');
+            }
+            
+            // Show comparison
+            if (latencies.supabase && latencies.sheets) {
+                showComparison('filtered-comparison', latencies.supabase, latencies.sheets);
+            }
+        }
+
+        function displayFilteredResults(backend, data, latency, totalReviews) {
+            const containerId = backend === 'supabase' ? 'filtered-supabase' : 'filtered-sheets';
+            const emoji = backend === 'supabase' ? '🔵' : '🟢';
+            const name = backend === 'supabase' ? 'Supabase' : 'Google Sheets';
+            
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.innerHTML = `
+                <h3>${emoji} ${name}</h3>
+                <div class="metric">
+                    <span class="metric-label">Response Time</span>
+                    <span class="metric-value status-success">${latency}ms</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Professionals Found</span>
+                    <span class="metric-value">${data.length}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Total Reviews</span>
+                    <span class="metric-value">${totalReviews}</span>
+                </div>
+            `;
+            
+            document.getElementById(containerId).innerHTML = '';
+            document.getElementById(containerId).appendChild(card);
+        }
+
+        // TEST 3: Single Professional Functions
+        async function testSingleSupabase() {
+            const mhpid = document.getElementById('single-mhpid').value || 'MHP0001';
+            consoleLog(`🔵 [Supabase] Testing Single Professional: ${mhpid}`, 'info');
+            document.getElementById('single-supabase').innerHTML = '';
+            document.getElementById('single-sheets').innerHTML = '';
+            document.getElementById('single-comparison').innerHTML = '';
+            
+            try {
+                BackendWrapper.switchBackend('supabase');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDoctorById(mhpid);
+                const latency = Math.round(performance.now() - startTime);
+                
+                displaySingleResults('supabase', result, latency);
+                consoleLog(`✅ Supabase Single: ${latency}ms | ${result?.name || 'Not found'}`, 'log');
+            } catch (error) {
+                consoleLog(`❌ Supabase Single Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSingleSheets() {
+            const mhpid = document.getElementById('single-mhpid').value || 'MHP0001';
+            consoleLog(`🟢 [Sheets] Testing Single Professional: ${mhpid}`, 'info');
+            document.getElementById('single-supabase').innerHTML = '';
+            document.getElementById('single-sheets').innerHTML = '';
+            document.getElementById('single-comparison').innerHTML = '';
+            
+            try {
+                BackendWrapper.switchBackend('sheets');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDoctorById(mhpid);
+                const latency = Math.round(performance.now() - startTime);
+                
+                displaySingleResults('sheets', result, latency);
+                consoleLog(`✅ Google Sheets Single: ${latency}ms | ${result?.name || 'Not found'}`, 'log');
+            } catch (error) {
+                consoleLog(`❌ Google Sheets Single Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testSingleCompare() {
+            const mhpid = document.getElementById('single-mhpid').value || 'MHP0001';
+            
+            document.getElementById('single-supabase').innerHTML = '<div style="text-align: center; padding: 40px;"><span class="spinner"></span><br/>Testing...</div>';
+            document.getElementById('single-sheets').innerHTML = '<div style="text-align: center; padding: 40px;"><span class="spinner"></span><br/>Testing...</div>';
+            document.getElementById('single-comparison').innerHTML = '';
+            
+            const latencies = {};
+            
+            // Test Supabase
+            try {
+                BackendWrapper.switchBackend('supabase');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDoctorById(mhpid);
+                latencies.supabase = Math.round(performance.now() - startTime);
+                displaySingleResults('supabase', result, latencies.supabase);
+                consoleLog(`✅ Supabase Single: ${latencies.supabase}ms | ${result?.name}`, 'log');
+            } catch (error) {
+                document.getElementById('single-supabase').innerHTML = '<div class="result-card"><h3>🔵 Supabase</h3><p style="color: #ef4444;">Error: ' + error.message + '</p></div>';
+                consoleLog(`❌ Supabase Error: ${error.message}`, 'error');
+            }
+            
+            // Test Google Sheets
+            try {
+                BackendWrapper.switchBackend('sheets');
+                const startTime = performance.now();
+                const result = await BackendWrapper.fetchDoctorById(mhpid);
+                latencies.sheets = Math.round(performance.now() - startTime);
+                displaySingleResults('sheets', result, latencies.sheets);
+                consoleLog(`✅ Google Sheets Single: ${latencies.sheets}ms | ${result?.name}`, 'log');
+            } catch (error) {
+                document.getElementById('single-sheets').innerHTML = '<div class="result-card"><h3>🟢 Google Sheets</h3><p style="color: #ef4444;">Error: ' + error.message + '</p></div>';
+                consoleLog(`❌ Google Sheets Error: ${error.message}`, 'error');
+            }
+            
+            // Show comparison
+            if (latencies.supabase && latencies.sheets) {
+                showComparison('single-comparison', latencies.supabase, latencies.sheets);
+            }
+        }
+
+        function displaySingleResults(backend, data, latency) {
+            const containerId = backend === 'supabase' ? 'single-supabase' : 'single-sheets';
+            const emoji = backend === 'supabase' ? '🔵' : '🟢';
+            const name = backend === 'supabase' ? 'Supabase' : 'Google Sheets';
+            
+            const card = document.createElement('div');
+            card.className = 'result-card';
+            card.innerHTML = `
+                <h3>${emoji} ${name}</h3>
+                <div class="metric">
+                    <span class="metric-label">Response Time</span>
+                    <span class="metric-value status-success">${latency}ms</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Name</span>
+                    <span class="metric-value">${data?.name || 'Not found'}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Reviews</span>
+                    <span class="metric-value">${data?.reviews?.length || 0}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">MHP ID</span>
+                    <span class="metric-value">${data?.mhpid || '-'}</span>
+                </div>
+            `;
+            
+            document.getElementById(containerId).innerHTML = '';
+            document.getElementById(containerId).appendChild(card);
+        }
+
+        // Show comparison metrics
+        function showComparison(containerId, supabaseLatency, sheetsLatency) {
+            const diff = sheetsLatency - supabaseLatency;
+            const improvement = Math.round((diff / sheetsLatency) * 100);
+            const faster = diff > 0 ? 'Supabase' : 'Google Sheets';
+            const slower = diff > 0 ? 'Google Sheets' : 'Supabase';
+            
+            const comparisonCard = document.createElement('div');
+            comparisonCard.style.cssText = 'background: #2a2a2a; border: 2px solid #3b82f6; border-radius: 8px; padding: 20px; text-align: center;';
+            comparisonCard.innerHTML = `
+                <h3 style="color: #3b82f6; margin-bottom: 15px; font-size: 1.1rem;">⚡ Performance Comparison</h3>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 15px;">
+                    <div>
+                        <div style="color: #aaa; font-size: 0.85rem; margin-bottom: 5px;">🔵 Supabase</div>
+                        <div style="color: #10b981; font-size: 1.5rem; font-weight: bold;">${supabaseLatency}ms</div>
+                    </div>
+                    <div>
+                        <div style="color: #aaa; font-size: 0.85rem; margin-bottom: 5px;">🟢 Google Sheets</div>
+                        <div style="color: #f59e0b; font-size: 1.5rem; font-weight: bold;">${sheetsLatency}ms</div>
+                    </div>
+                    <div>
+                        <div style="color: #aaa; font-size: 0.85rem; margin-bottom: 5px;">⚡ Difference</div>
+                        <div style="color: ${diff > 0 ? '#10b981' : '#ef4444'}; font-size: 1.5rem; font-weight: bold;">${Math.abs(diff)}ms</div>
+                    </div>
+                </div>
+                <div style="background: ${diff > 0 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'}; padding: 12px; border-radius: 6px; color: ${diff > 0 ? '#10b981' : '#ef4444'}; font-size: 1rem;">
+                    ${faster} is <strong>${Math.abs(improvement)}% faster</strong> than ${slower}
+                    ${diff > 0 ? '🚀' : '🐢'}
+                </div>
+            `;
+            
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            container.appendChild(comparisonCard);
+        }
+
+        // Helper function to populate select dropdowns
+        function populateSelect(id, items) {
+            const select = document.getElementById(id);
+            const currentValue = select.value;
+            
+            // Keep the first option (All...)
+            const firstOption = select.options[0];
+            select.innerHTML = '';
+            select.appendChild(firstOption);
+            
+            // Add new items
+            items?.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item;
+                option.textContent = item;
+                select.appendChild(option);
+            });
+            
+            // Restore previous selection if it still exists
+            if (currentValue && items?.includes(currentValue)) {
+                select.value = currentValue;
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            consoleLog('🚀 Backend Testing Dashboard loaded', 'info');
+            testConnections();
+        });
+    </script>
+    </div>
+
+    <!-- Password Protection Script -->
+    <script>
+        const passwordInput = document.getElementById('test-password');
+        const submitBtn = document.getElementById('submit-test-password');
+        const errorMsg = document.getElementById('test-password-error');
+        const overlay = document.getElementById('password-overlay');
+        const mainContent = document.getElementById('main-content');
+        
+        function simpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return Math.abs(hash).toString(16);
+        }
+        
+        // Check if already authenticated OR in iframe from admin
+        const inIframe = window.self !== window.top;
+        const adminAuth = sessionStorage.getItem(window.CONFIG.ADMIN_AUTH_KEY);
+        const testAuth = sessionStorage.getItem(window.CONFIG.TESTING_AUTH_KEY) === 'true';
+        
+        // Hide password if authenticated OR in admin iframe with admin auth
+        if (testAuth || adminAuth || (inIframe && adminAuth)) {
+            overlay.style.display = 'none';
+            mainContent.style.display = 'block';
+        }
+        
+        // Listen for auth message from parent admin window
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'ADMIN_AUTH' && event.data.authenticated) {
+                overlay.style.display = 'none';
+                mainContent.style.display = 'block';
+            }
+        });
+        
+        function checkPassword() {
+            const password = passwordInput.value;
+            const hash = simpleHash(password);
+            const correctPassword = window.CONFIG.ADMIN_PASSWORD;
+            const correctHash = simpleHash(correctPassword);
+            
+            if (password === correctPassword || hash === correctHash) {
+                sessionStorage.setItem(window.CONFIG.TESTING_AUTH_KEY, 'true');
+                overlay.style.display = 'none';
+                mainContent.style.display = 'block';
+                errorMsg.style.display = 'none';
+            } else {
+                errorMsg.style.display = 'block';
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+        
+        submitBtn.addEventListener('click', checkPassword);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkPassword();
+        });
+        
+        // Auto-focus password input
+        passwordInput.focus();
+    </script>
+</body>
+</html>

@@ -1,0 +1,611 @@
+
+
+# Daily Git Workflow
+
+## 01. Pull Latest Changes from Remote
+
+```bash
+cd "e:\ADHD Projects\Bots\docs-list\dev"
+
+# Pull latest changes
+git pull origin dev
+
+# Make your changes to files
+# Edit index.html, assets/js/whatever
+
+# Check what changed
+git status
+
+# Add changes
+git add .
+
+# Commit
+git commit -m "feat: added Supabase connection"
+
+# Push to GitHub
+git push origin dev
+```
+
+
+## 02. Move Feature to UAT for testing
+### (dev --> uat)
+
+```bash
+cd "e:\ADHD Projects\Bots\docs-list\uat"
+
+# Add dev folder as remote
+git remote add dev-repo ../dev
+
+# Fetch from dev
+git fetch dev-repo
+
+# Merge dev into uat
+git merge dev-repo/dev
+
+# Push to GitHub
+git push origin uat
+
+# Remove temporary remote
+git remote remove dev-repo
+```
+
+## 03. Deploy to Production
+### (uat --> prod)
+
+```bash
+cd "e:\ADHD Projects\Bots\docs-list\prod"
+
+# Add uat folder as remote
+git remote add uat-repo ../uat
+
+# Fetch from uat
+git fetch uat-repo
+
+# Merge uat into main
+git merge uat-repo/uat
+
+# Update version
+echo v3.1.0 > VERSION.txt
+git add VERSION.txt
+git commit -m "release: v3.1.0"
+
+# Push to GitHub
+git push origin main
+
+# Tag release
+git tag -a v3.1.0 -m "Supabase migration"
+git push origin v3.1.0
+
+# Remove temporary remote
+git remote remove uat-repo
+```
+
+## 04. Check Status of Each Environment
+
+```bash
+# In prod folder
+cd prod
+git status
+git log --oneline -5
+
+# In uat folder
+cd ../uat
+git status
+git log --oneline -5
+
+# In dev folder
+cd ../dev
+git status
+git log --oneline -5
+```
+
+## 05. Compare Differences Between Environments
+
+### Compare dev vs uat:
+```bash
+cd dev
+git remote add uat-repo ../uat
+git fetch uat-repo
+git diff uat-repo/uat
+```
+
+### Compare uat vs prod:
+```bash
+cd ../uat
+git remote add prod-repo ../prod
+git fetch prod-repo
+git diff prod-repo/main
+```
+
+
+## Quick Reference:
+```
+dev/ (work) → uat/ (test) → prod/ (live)
+     ↓            ↓             ↓
+dev branch   uat branch    main branch
+```
+
+## Common commands
+ - `git pull origin <branch>` - Get latest
+ - `git status` - See changes
+ - `git add .` - Stage all
+ - `git commit -m "msg"` - Save changes
+ - `git push origin <branch>` - Upload
+ - `git merge <branch>` - Combine branches
+ - `git diff <branch>` - Compare
+ - `git log --oneline -5` - Last 5 commits
+
+
+
+Remake this to make it more accurate and valid as per practices in India
+Later on we'll only have to change the mapping
+icon helps
+ const tagCategories = {
+  'ADHD': ['ADHD Specialist', 'Diagnosis Available', 'Medication Management'],
+  'Identity': ['LGBTQ+ Friendly', 'Women-Focused', 'Teen Specialist'],
+  'Approach': ['CBT', 'DBT', 'Trauma-Informed'],
+  'Practical': ['Accepts Insurance', 'Sliding Scale', 'Weekend Hours']
+};
+
+
+## Schema Files
+
+- `00-extensions.sql` - PostgreSQL extensions
+- `01-core-tables.sql` - Cities, tags, etc.
+- `02-mhp-tables.sql` - Mental health professionals
+- `03-content-tables.sql` - Blog, communities, apps
+- `04-user-tables.sql` - Users and auth
+- `05-indexes.sql` - Performance indexes
+- `06-triggers.sql` - Auto-update triggers
+- `07-policies.sql` - Row Level Security
+
+
+
+# 🛠️ Your Complete Tech Stack & Systems
+
+Here's **everything you'll use** with clear explanations of **what each does** and **why you need it**.
+
+---
+
+## **🎯 Core Stack (The Essentials)**
+
+### **1. Frontend (What Users See)**
+
+| Tool | What It Does | Why You Need It | Cost |
+|------|-------------|-----------------|------|
+| **React** | JavaScript library for building UI | Break UI into reusable components, manage state easily | Free |
+| **Vite** | Build tool & dev server | Super fast development experience, instant hot reload | Free |
+| **Tailwind CSS** | Utility-first CSS framework | Style components quickly without writing CSS files | Free |
+| **React Router** | Navigation library | Create multi-page experience without page reloads | Free |
+
+**Alternative simpler option:**
+- Plain HTML/CSS/JS (what you have now) → React is the next step up
+
+---
+
+### **2. Backend/Database (Where Data Lives)**
+
+| Tool | What It Does | Why You Need It | Cost |
+|------|-------------|-----------------|------|
+| **Supabase** | PostgreSQL database + Auth + Storage + APIs | All backend services in one place, no server coding needed | Free tier: 500MB DB, 50K users |
+
+**What Supabase replaces:**
+- ❌ No need for: Express.js server, manual PostgreSQL setup, Auth0, AWS S3
+- ✅ You get: Database, authentication, file storage, auto-generated APIs
+
+**Supabase Free Tier Limits:**
+- 500 MB database storage (enough for ~10,000 doctors)
+- 1 GB file storage (for images)
+- 2 GB bandwidth/month
+- 50,000 monthly active users
+- Unlimited API requests
+
+---
+
+### **3. Hosting/Deployment (Where Site Lives)**
+
+| Tool | What It Does | Why You Need It | Cost |
+|------|-------------|-----------------|------|
+| **Vercel** | Frontend hosting with auto-deploy | Push code to GitHub → site updates automatically | Free tier: 100GB bandwidth |
+| **GitHub** | Code storage & version control | Save code, track changes, collaborate | Free |
+
+**Alternative options:**
+- Netlify (similar to Vercel, also free)
+- Cloudflare Pages (also free)
+
+**Why not GitHub Pages anymore?**
+- ❌ GitHub Pages: Static files only (HTML/CSS/JS)
+- ✅ Vercel: Can run React build step, better performance, custom domains easier
+
+---
+
+### **4. Domain & DNS**
+
+| Tool | What It Does | Cost |
+|------|-------------|------|
+| **Your current domain registrar** (GoDaddy/Namecheap) | Own `adhddocslist.com` | ~$10-15/year |
+| **Vercel DNS** (free) or **Cloudflare** (free) | Point domain to your site | Free |
+
+**Setup:**
+```
+adhddocslist.com → Vercel (main site)
+blog.adhddocslist.com → Wix (blog)
+```
+
+---
+
+## **🧰 Development Tools (What You Install Locally)**
+
+### **Required on Your Computer:**
+
+| Tool | What It Does | Install From | Why |
+|------|-------------|--------------|-----|
+| **Node.js** (v18+) | JavaScript runtime | https://nodejs.org | Run React dev server, install packages |
+| **npm** (comes with Node) | Package manager | Included | Install React, Supabase client, etc. |
+| **VS Code** | Code editor | https://code.visualstudio.com | Write code with autocomplete, syntax highlighting |
+| **Git** | Version control | https://git-scm.com | Save code, push to GitHub |
+
+### **VS Code Extensions (Recommended):**
+
+```
+- ES7+ React/Redux/React-Native snippets (code shortcuts)
+- Tailwind CSS IntelliSense (autocomplete Tailwind classes)
+- Prettier (auto-format code)
+- GitHub Copilot (optional, AI code assistant)
+```
+
+---
+
+## **📦 NPM Packages (Installed in Project)**
+
+### **Phase 1 Packages:**
+
+```bash
+npm install react react-dom              # React core
+npm install react-router-dom             # Navigation
+npm install @supabase/supabase-js        # Database client
+npm install -D tailwindcss postcss autoprefixer  # Styling
+```
+
+### **Phase 2 Packages (Later):**
+
+```bash
+npm install react-hook-form              # Form handling
+npm install zod                          # Form validation
+npm install react-hot-toast              # Notifications
+npm install date-fns                     # Date formatting
+```
+
+### **Phase 3 Packages (Even Later):**
+
+```bash
+npm install recharts                     # Analytics charts
+npm install react-markdown               # Blog content rendering
+```
+
+---
+
+## **🎨 Design & Assets**
+
+| Tool | What It Does | Cost | When to Use |
+|------|-------------|------|-------------|
+| **Figma** (optional) | Design mockups | Free for personal use | Before coding, design layouts |
+| **Unsplash** | Free stock photos | Free | Doctor placeholder images |
+| **Lucide Icons** | Icon library | Free | Icons for UI (phone, email, etc.) |
+| **Google Fonts** | Web fonts | Free | Typography (embed in site) |
+
+**For Phase 1:**
+- Just copy your existing design
+- Use Tailwind's default colors/fonts
+- No need for Figma yet
+
+---
+
+## **📊 Analytics & Monitoring**
+
+| Tool | What It Does | Cost | When to Add |
+|------|-------------|------|-------------|
+| **Google Analytics 4** | Track visitors, page views | Free | Phase 1 (deployment) |
+| **Vercel Analytics** | Performance monitoring | Free tier available | Phase 1 (deployment) |
+| **Sentry** (optional) | Error tracking | Free tier: 5K errors/month | Phase 2 (if needed) |
+
+---
+
+## **🔐 Authentication & Security**
+
+| Tool | What It Does | Included In | Cost |
+|------|-------------|------------|------|
+| **Supabase Auth** | User login (Google OAuth) | Supabase | Free (50K users) |
+| **Supabase RLS** | Row-level security (permissions) | Supabase | Free |
+| **Vercel SSL** | HTTPS certificate | Vercel | Free |
+
+**You DON'T need:**
+- ❌ Auth0, Firebase Auth, Clerk (Supabase Auth is simpler)
+- ❌ JWT libraries (Supabase handles tokens)
+- ❌ Separate security tools (Supabase RLS + Vercel HTTPS cover it)
+
+---
+
+## **📝 Content Management**
+
+| Tool | What It Does | Cost | Notes |
+|------|-------------|------|-------|
+| **Wix** | Blog hosting | $16-27/month (or free subdomain) | For blog.adhddocslist.com |
+| **Supabase Database** | Doctor data, submissions, reviews | Free tier | Your main CMS |
+| **Admin Dashboard** (you build) | Manage doctors, approve submissions | Free (your code) | Phase 2 feature |
+
+**Why not WordPress/Strapi/Contentful?**
+- Your data is structured (doctors, reviews) → Database is better than CMS
+- Wix blog is enough for unstructured content (blog posts)
+
+---
+
+## **🤝 Integrations & Automation**
+
+| Tool | What It Does | Cost | When to Add |
+|------|-------------|------|-------------|
+| **Zapier** (optional) | Automate workflows | Free tier: 100 tasks/month | Phase 3 (contact form → Discord) |
+| **Discord Webhooks** | Send notifications to Discord | Free | Phase 3 (new submissions alert) |
+| **GitHub Actions** | CI/CD automation | Free (2000 mins/month) | Phase 2 (auto-deploy, tests) |
+
+**Example use cases:**
+- New contact message → Zapier → Discord notification
+- New doctor submission → Supabase function → Email to you
+- Push to GitHub → GitHub Actions → Deploy to Vercel (automatic)
+
+---
+
+## **💰 Total Monthly Cost Breakdown**
+
+### **Phase 1 (MVP):**
+
+| Service | Cost | Notes |
+|---------|------|-------|
+| Domain | ~$1/month | (Paid annually) |
+| Supabase | $0 | Free tier |
+| Vercel | $0 | Free tier |
+| Wix Blog | $0-16/month | Free subdomain or paid custom domain |
+| **Total** | **$1-17/month** | |
+
+### **Phase 2 (With Users):**
+
+Same as Phase 1 (still on free tiers)
+
+### **Phase 3 (If You Outgrow Free Tiers):**
+
+| Service | Free Tier Limit | Paid Plan | When You'd Need It |
+|---------|----------------|-----------|-------------------|
+| Supabase | 500MB DB, 50K users | $25/month | >500MB data or >50K users |
+| Vercel | 100GB bandwidth | $20/month | >100GB traffic/month |
+| **Realistic for Year 1** | **$1-17/month** | | You won't hit limits |
+
+---
+
+## **🎯 Tech Stack Summary (TL;DR)**
+
+```
+Your Computer (Development):
+├── Node.js + npm (install packages)
+├── VS Code (write code)
+└── Git (save code)
+
+Frontend (What users see):
+├── React (UI components)
+├── Vite (dev server)
+├── Tailwind CSS (styling)
+└── React Router (navigation)
+
+Backend (Where data lives):
+└── Supabase
+    ├── PostgreSQL (database)
+    ├── Auth (user login)
+    ├── Storage (images)
+    └── Edge Functions (custom logic)
+
+Hosting (Where site lives):
+├── Vercel (frontend)
+├── Supabase (backend - hosted PostgreSQL)
+└── Wix (blog subdomain)
+
+Code Storage:
+└── GitHub (version control)
+
+Domain:
+└── Your registrar (GoDaddy/Namecheap)
+    ├── adhddocslist.com → Vercel
+    └── blog.adhddocslist.com → Wix
+```
+
+---
+
+## **🚫 What You DON'T Need**
+
+### **Don't Install These:**
+
+| Tool | Why You Don't Need It |
+|------|----------------------|
+| **Express.js / Node server** | Supabase handles backend |
+| **MongoDB / MySQL** | Using PostgreSQL via Supabase |
+| **Firebase** | Supabase does the same (+ SQL) |
+| **Docker** | Not needed for this stack |
+| **Kubernetes** | Overkill for your scale |
+| **Redux / Zustand** | React Context API is enough |
+| **Next.js** | Vite + React is simpler for now |
+| **TypeScript** | Learn JavaScript first |
+| **Jest / Testing libraries** | Add in Phase 3 if needed |
+
+---
+
+## **📚 Learning Resources (For Each Tool)**
+
+### **React:**
+- Official Tutorial: https://react.dev/learn
+- Your path: HTML → React components (Phase 1)
+
+### **Supabase:**
+- Quickstart: https://supabase.com/docs/guides/getting-started/quickstarts/reactjs
+- Your path: Static JSON → Supabase queries (Phase 2)
+
+### **Tailwind CSS:**
+- Docs: https://tailwindcss.com/docs
+- Your path: Copy your existing CSS → Tailwind utilities (Phase 1)
+
+### **React Router:**
+- Tutorial: https://reactrouter.com/en/main/start/tutorial
+- Your path: Single page → Multi-page routing (Phase 3)
+
+---
+
+## **🎯 Your Stack vs Alternatives**
+
+### **Your Stack (Recommended):**
+```
+React + Vite + Supabase + Vercel
+✅ Simple (3 services)
+✅ Free tier generous
+✅ Easy to learn
+✅ Scales well
+```
+
+### **Alternative 1 (Simpler, but limited):**
+```
+HTML/CSS/JS + GitHub Pages + Google Sheets API
+✅ What you have now
+❌ No database features
+❌ Hard to add user features
+```
+
+### **Alternative 2 (More complex, overkill):**
+```
+Next.js + Prisma + PostgreSQL + AWS
+❌ Steeper learning curve
+❌ More expensive
+❌ Need to manage server
+✅ More control (but you don't need it)
+```
+
+### **Alternative 3 (No-code, but limiting):**
+```
+Webflow + Airtable
+✅ No coding needed
+❌ Limited customization
+❌ Expensive ($40+/month)
+❌ Vendor lock-in
+```
+
+---
+
+## **🚀 Installation Checklist (This Weekend)**
+
+### **Saturday Setup (1 hour):**
+
+```bash
+# 1. Install Node.js
+# Download from: https://nodejs.org (v20 LTS)
+node -v  # Should show v20.x.x
+
+# 2. Install Git
+# Download from: https://git-scm.com
+git --version  # Should show version
+
+# 3. Install VS Code
+# Download from: https://code.visualstudio.com
+
+# 4. Create GitHub account (if you don't have one)
+# https://github.com/signup
+
+# 5. Create Supabase account
+# https://supabase.com → Sign up with GitHub
+```
+
+### **Sunday - First Project (2 hours):**
+
+```bash
+# 1. Create React project
+npm create vite@latest adhd-docs-react -- --template react
+cd adhd-docs-react
+
+# 2. Install dependencies
+npm install
+
+# 3. Start dev server
+npm run dev
+
+# Open: http://localhost:5173
+# ✅ You should see Vite welcome page!
+
+# 4. Initialize git
+git init
+git add .
+git commit -m "Initial commit"
+
+# 5. Push to GitHub (create repo first on github.com)
+git remote add origin https://github.com/yourusername/adhd-docs-react.git
+git push -u origin main
+```
+
+---
+
+## **🎯 Final Stack Decision Matrix**
+
+| Criteria | Your Stack (React + Supabase + Vercel) | Score |
+|----------|----------------------------------------|-------|
+| **Learning Curve** | Medium (but gradual) | 8/10 |
+| **Cost** | Free tier covers everything | 10/10 |
+| **Scalability** | Handles 10K-100K users easily | 9/10 |
+| **Feature Flexibility** | Can add anything later | 9/10 |
+| **Community Support** | Huge (React, Supabase popular) | 10/10 |
+| **Job Market Relevance** | React is #1 skill in demand | 10/10 |
+| **Maintenance Effort** | Low (hosted services) | 9/10 |
+
+**Total: 65/70** ✅ Excellent choice!
+
+---
+
+## **❓ Common Questions**
+
+**Q: Can I use Firebase instead of Supabase?**
+A: Yes, but Supabase is better for your needs:
+- ✅ SQL database (better for structured data like doctors)
+- ✅ Real-time features built-in
+- ✅ Open source (can self-host later)
+- ❌ Firebase uses NoSQL (harder for your use case)
+
+**Q: Do I need TypeScript?**
+A: No! Learn JavaScript first. Add TypeScript in Phase 4+ if you want.
+
+**Q: What about Next.js instead of Vite + React?**
+A: Next.js is great, but adds complexity:
+- ✅ Vite: Simpler, faster dev experience
+- ✅ Next.js: Better SEO, server-side rendering (overkill for Phase 1)
+- Recommendation: Start with Vite, migrate to Next.js later if needed
+
+**Q: Can I use WordPress for everything?**
+A: Technically yes, but:
+- ❌ WordPress is for content (blogs), not structured data (doctors)
+- ❌ Harder to customize UX
+- ❌ PHP (older tech, less learning value)
+- Your stack (React + Supabase) is more modern and flexible
+
+---
+
+**Ready to install Node.js and create your first React project this weekend?** 🚀
+
+
+
+
+
+
+
+
+# Prompt dumps
+
+Right now I just want to do 2 things
+1. Move doctor's table to Supabase - so make the table (can I add more fields later on?)
+2. Move the reviews table - 
+
+3. Change the Script commands to fetch from Supabase
+
+4. How do I maintain security with Supabase - my excel database is exposed to the internet and the anyone can run my script from anywhere - so how does Supabase solve that
+
+5. can I have logs for how the tables are changed and updated for an audit trail (because I like to keep track of everything) - and don't you think it will be easiest if I have a json of the logs of what changes I made at what point with timestamp?

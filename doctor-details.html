@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mental health professional details and reviews">
+    <title>Doctor Details | ADHD Friendly Psychs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Lexend:wght@400;500;600&display=swap" >
+
+    <!-- OpenDyslexic Font -->
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/opendyslexic">
+    
+    <!-- Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+
+    <!-- Audio files -->
+    <audio id="clickSound" preload="auto" src="./assets/sounds/click.mp3"></audio>
+    <audio id="successSound" preload="auto" src="./assets/sounds/success.mp3"></audio>
+    <audio id="errorSound" preload="auto" src="./assets/sounds/error.mp3"></audio>
+    <audio id="typingSound" preload="auto" src="./assets/sounds/typing.mp3"></audio>
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="./assets/css/styles.css">
+    <link rel="stylesheet" href="./assets/css/pages/doctor-details.css">
+    <link rel="stylesheet" href="./assets/css/components/pagination.css">
+    <link rel="stylesheet" href="./assets/css/components/pagination.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="./assets/logo/adhd-logo-static.png" type="image/gif">
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EC5TT9RX3L"></script>
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-EC5TT9RX3L');
+    </script>
+</head>
+
+<body data-theme="light" data-font="standard" data-sound="off">
+
+    <!-- ======= HEADER ======= -->
+    <header class="sticky-header">
+        <div class="container">
+            <a href="./index.html#hero" class="logo" aria-label="ADHD Friendly Psychs Home">
+                <div class="spinner-container">
+                    <img src="./assets/logo/adhd-logo.gif" alt="" class="spinner-logo" aria-hidden="true">
+                </div>
+                <span>ADHD Friendly Psychs</span>
+            </a>
+            
+            <nav class="main-nav">
+                <a href="./index.html#search-section" class="nav-link">
+                    <i class='bx bx-search'></i>
+                    <span>Find Experts</span>
+                </a>
+                <a href="./updates.html" class="nav-link">
+                    <i class='bx bx-gift'></i>
+                    <span>What's New</span>
+                </a>
+                <a href="./Webapps/index.html" class="nav-link">
+                    <i class='bx bx-grid-alt'></i>
+                    <span>ADHD Fun</span>
+                </a>
+                <a href="./index.html#community-section" class="nav-link">
+                    <i class='bx bx-group'></i>
+                    <span>Community</span>
+                </a>
+                <a href="./index.html#main-add-btn" class="nav-link">
+                    <i class='bx bx-plus-medical'></i>
+                    <span>Add an Expert</span>
+                </a>
+                <a href="./index.html#contact-section" class="nav-link">
+                    <i class='bx bx-envelope'></i>
+                    <span>Contact</span>
+                </a>
+            </nav>
+            
+            <div class="controls">
+                <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+                    <i class='bx bx-moon'></i>
+                </button>
+                <button class="icon-btn" id="sound-toggle" aria-label="Toggle sound effects">
+                    <i class='bx bx-volume-mute'></i>
+                </button>
+                <button class="icon-btn" id="font-toggle" aria-label="Toggle dyslexic font">
+                    <i class='bx bx-font'></i>
+                </button>
+                <div id="account-panel">
+                    <button id="login-btn" class="pill-btn">Login</button>
+                </div>
+            </div>
+            
+            <button class="mobile-menu-btn" aria-label="Toggle mobile menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ======= MAIN CONTENT ======= -->
+    <main class="doctor-details-page">
+        <!-- Back Button -->
+        <section class="back-section">
+            <div class="container">
+                <a href="./index.html#search-section" class="back-btn">
+                    <i class='bx bx-arrow-back'></i>
+                    <span>Back to Search</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loading-container" class="loading-container" aria-live="polite" aria-label="Loading doctor details...">
+            <div class="loading-spinner active"></div>
+            <p>Loading doctor details...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="error-container" class="error-container" style="display: none;">
+            <div class="error-message">
+                <i class='bx bx-error-circle'></i>
+                <h2>Doctor Not Found</h2>
+                <p>We couldn't find the doctor you're looking for.</p>
+                <a href="./index.html#search-section" class="pill-btn">Go Back to Search</a>
+            </div>
+        </div>
+
+        <!-- Doctor Details Container -->
+        <div id="doctor-details-container" style="display: none;">
+            <!-- Doctor Profile Section -->
+            <section class="doctor-profile-section">
+                <div class="container">
+                    <div class="profile-card">
+                        <div class="profile-header">
+                            <div class="profile-avatar" id="doctor-avatar">
+                                <span id="doctor-initials">DR</span>
+                            </div>
+                            <div class="profile-info">
+                                <h1 id="doctor-name">Dr. Name</h1>
+                                <p class="doctor-profession" id="doctor-profession">Profession</p>
+                                <div class="review-summary" id="review-summary">
+                                    <i class='bx bxs-star'></i>
+                                    <span>0 Reviews</span>
+                                </div>
+                            </div>
+                            <div class="consultation-mode-badge" id="consultation-mode-badge">Online</div>
+                        </div>
+                        
+                        <!-- Meta Grid: Professional Information -->
+                        <div class="meta-grid">
+                            <!-- Top Row -->
+                            <div class="meta-block role" id="role-block">
+                                <h5>Professional Role</h5>
+                                <div class="tag-list" id="profession-tags">
+                                    <span class="empty-state">Not specified</span>
+                                </div>
+                            </div>
+
+                            <div class="meta-block target" id="target-block" style="display: none;">
+                                <h5>Target Groups</h5>
+                                <div class="tag-list" id="target-group-tags"></div>
+                            </div>
+
+                            <!-- Middle Row -->
+                            <div class="meta-block focus" id="focus-block" style="display: none;">
+                                <h5>Focus Areas</h5>
+                                <div class="tag-list" id="focus-area-tags"></div>
+                            </div>
+
+                            <div class="meta-block modality" id="modality-block" style="display: none;">
+                                <h5>Modality</h5>
+                                <div class="tag-list" id="modality-tags"></div>
+                            </div>
+
+                            <!-- Bottom Row - Full Width -->
+                            <div class="meta-block approach approach-full" id="approach-block" style="display: none;">
+                                <h5>Approach</h5>
+                                <div class="tag-list" id="approach-tags"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-details">
+                            <!-- Contact Details Section -->
+                            <div class="detail-section">
+                                <h3><i class='bx bx-id-card'></i> Contact Details</h3>
+                                <div class="two-column-grid">
+                                    <!-- LEFT: Contact Info Card -->
+                                    <div class="column-card">
+                                        <div class="contact-grid">
+                                            <div class="detail-item">
+                                                <label><i class='bx bx-phone'></i> Phone:</label>
+                                                <span id="doctor-phone">N/A</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <label><i class='bx bx-envelope'></i> Email:</label>
+                                                <span id="doctor-email">N/A</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <label><i class='bx bxl-whatsapp'></i> WhatsApp:</label>
+                                                <span id="doctor-whatsapp">N/A</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <label><i class='bx bx-globe'></i> Website:</label>
+                                                <a id="doctor-website" href="#" target="_blank" rel="noopener">N/A</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- RIGHT: Address Card -->
+                                    <div class="column-card">
+                                        <h5 class="card-subtitle"><i class='bx bx-map-pin'></i> Address</h5>
+                                        <div class="address-lines" id="address-container">
+                                            <p id="address-line1">N/A</p>
+                                            <p id="address-line2" style="display: none;"></p>
+                                            <p id="address-line3" style="display: none;"></p>
+                                        </div>
+                                        <div class="detail-list" style="margin-top: 12px;">
+                                            <div class="detail-item">
+                                                <label><i class='bx bx-map'></i> City:</label>
+                                                <span id="doctor-city">N/A</span>
+                                            </div>
+                                            <div class="detail-item">
+                                                <label><i class='bx bx-location-plus'></i> State:</label>
+                                                <span id="doctor-state">N/A</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Consultation Details Section -->
+                            <div class="detail-section">
+                                <h3><i class='bx bx-calendar-check'></i> Consultation Details</h3>
+                                
+                                <!-- Consultation Fee (Full Width) -->
+                                <div class="consultation-fee-box">
+                                    <div class="detail-item">
+                                        <label><i class='bx bx-money'></i> Consultation Fee:</label>
+                                        <span id="consultation-fee">N/A</span>
+                                    </div>
+                                    <div class="detail-item" id="charges-notes-section" style="display: none;">
+                                        <label><i class='bx bx-info-circle'></i> Fee Notes:</label>
+                                        <span id="charges-notes"></span>
+                                    </div>
+                                </div>
+                                
+                                <div class="two-column-grid">
+                                    <!-- LEFT: Online Consultation Card -->
+                                    <div class="column-card">
+                                        <h4 class="column-title"><i class='bx bx-video'></i> Online Consultation</h4>
+                                        <div class="detail-list">
+                                            <div class="detail-item" id="online-platforms-section" style="display: none;">
+                                                <label>Online Platforms:</label>
+                                                <div class="pills-container" id="online-platforms"></div>
+                                            </div>
+                                            <div class="detail-item" id="online-notes-section" style="display: none;">
+                                                <label>Online Notes:</label>
+                                                <span id="online-notes"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- RIGHT: Offline/In-Person Consultation Card -->
+                                    <div class="column-card">
+                                        <h4 class="column-title"><i class='bx bx-store'></i> In-Person Consultation</h4>
+                                        <div class="detail-list">
+                                            <div class="detail-item" id="offline-booking-section" style="display: none;">
+                                                <label>Booking Methods:</label>
+                                                <div class="pills-container" id="offline-booking-methods"></div>
+                                            </div>
+                                            <div class="detail-item" id="offline-notes-section" style="display: none;">
+                                                <label>Notes:</label>
+                                                <span id="offline-notes"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- ADHD Diagnosis Information (Full Width) -->
+                            <div class="detail-section">
+                                <h3><i class='bx bx-brain'></i> ADHD Diagnosis Information</h3>
+                                <div class="adhd-info-tables">
+                                    <table class="info-table">
+                                        <thead>
+                                            <tr><th>Do they diagnose ADHD?</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td id="adhd-diagnosis-type">N/A</td></tr>
+                                        </tbody>
+                                    </table>
+                                    
+                                    <table class="info-table">
+                                        <thead>
+                                            <tr><th>Do they prescribe stimulants?</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td id="prescribes-stimulants">N/A</td></tr>
+                                        </tbody>
+                                    </table>
+                                    
+                                    <table class="info-table">
+                                        <thead>
+                                            <tr><th>Do they accept previous diagnosis?</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td id="accept-prev-diagnosis">N/A</td></tr>
+                                        </tbody>
+                                    </table>
+                                    
+                                    <table class="info-table">
+                                        <thead>
+                                            <tr><th>Are they an ADHD specialist?</th></tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td id="adhd-specialist-status">N/A</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                
+                                <div class="detail-list" style="margin-top: 1.5rem;">
+                                    <div class="detail-item">
+                                        <label>Diagnosis Fee:</label>
+                                        <span id="diagnosis-fee">N/A</span>
+                                    </div>
+                                    <div class="detail-item" id="diagnosis-notes-section">
+                                        <label>Diagnosis Notes:</label>
+                                        <span id="diagnosis-notes">No additional notes</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="action-buttons">
+                                <button class="action-btn primary" id="more-info-btn">
+                                    <i class='bx bx-info-circle'></i>
+                                    More Info
+                                </button>
+                                <button class="action-btn secondary" id="add-review-btn">
+                                    <i class='bx bx-message-square-add'></i>
+                                    Add Review
+                                </button>
+                                <button class="action-btn tertiary" id="update-info-btn">
+                                    <i class='bx bx-edit'></i>
+                                    Update Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reviews Section -->
+            <section class="reviews-section">
+                <div class="container">
+                    <div class="reviews-header">
+                        <h2>Reviews</h2>
+                        <div class="reviews-header-actions">
+                            <span id="reviews-count" class="reviews-count">0 Reviews</span>
+                            <button id="view-all-reviews-btn" class="view-all-btn" style="display: none;">
+                                <i class='bx bx-list-ul'></i>
+                                View All Reviews
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="reviews-container" class="reviews-list">
+                        <!-- Reviews will be populated here -->
+                    </div>
+
+                    <div id="no-reviews" class="no-reviews" style="display: none;">
+                        <i class='bx bx-message-square-x'></i>
+                        <p>No reviews yet. Be the first to add one!</p>
+                    </div>
+                    
+                    <!-- Pagination Controls -->
+                    <div id="reviews-pagination" class="pagination-container" style="display: none;">
+                        <button class="pagination-btn" id="reviews-prev-page" aria-label="Previous page">
+                            <i class='bx bx-chevron-left'></i>
+                            Previous
+                        </button>
+                        <div class="pagination-info">
+                            <span class="page-indicator">Page <strong id="reviews-current-page">1</strong> of <strong id="reviews-total-pages">1</strong></span>
+                        </div>
+                        <button class="pagination-btn" id="reviews-next-page" aria-label="Next page">
+                            Next
+                            <i class='bx bx-chevron-right'></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ======= FOOTER ======= -->
+    <footer>
+        <div class="container footer">
+            <div class="footer-columns">
+                <div class="footer-column">
+                    <p class="footer-tagline">
+                        Made with 💜 and occasional hyperfocus by <a href="./index.html#contact-section" class="creator-link">Impulse</a>
+                    </p>
+                    <div class="social-links footer-socials" aria-label="Social media links">
+                        <a href="https://discord.com/users/528582854142328858/" class="social-link" aria-label="Discord">
+                            <i class='bx bxl-discord-alt'></i>
+                        </a>
+                        <a href="https://www.reddit.com/user/ImpulsehasADHD/" class="social-link" aria-label="Reddit">
+                            <i class='bx bxl-reddit'></i>
+                        </a>
+                        <a href="https://x.com/ImpulseHasADHD" class="social-link" aria-label="Twitter">
+                            <i class='bx bxl-twitter'></i>
+                        </a>
+                        <a href="https://bsky.app/profile/impulse-adhd.bsky.social" class="social-link" aria-label="Bluesky">
+                            <i class='bx bx-cloud'></i>
+                        </a>
+                    </div>
+                    <p class="copyright">&copy; 2025, ADHD Friendly Docs List Version 3, Website Version 3.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="disclaimer-title">About Our Directory</h3>
+                    <p class="disclaimer">
+                        <strong>Disclaimer:</strong> All professionals have been added directly by the community members based on their personal experiences. We cannot guarantee specific outcomes. Only use this as a starting point to look for best professionals for you.
+                    </p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-nav-title">Quick Links</h3>
+                    <nav class="footer-nav">
+                        <a href="./index.html#search-section" class="footer-nav-link">Find Experts</a>
+                        <a href="./updates.html" class="footer-nav-link">What's New</a>
+                        <a href="./Webapps/index.html" class="footer-nav-link">ADHD Fun</a>
+                        <a href="./index.html#community-section" class="footer-nav-link">Community</a>
+                        <a href="./index.html#contact-section" class="footer-nav-link">Contact</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="./backend/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./backend/supabase-browser.js"></script>
+    <script src="./backend/backend-wrapper.js"></script>
+    <script type="module" src="./js/accessibility.js"></script>
+    <script type="module" src="./js/animations.js"></script>
+    <script type="module" src="./js/doctor-details.js"></script>
+    <script type="module" src="./js/modals.js"></script>
+</body>
+</html>

@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | ADHD Friendly Psychs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Lexend:wght@400;500;600&display=swap">
+    
+    <!-- Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="../assets/logo/adhd-logo-static.png" type="image/gif">
+    
+    <style>
+        /* Admin Theme - Plum + Soft Gold */
+        :root {
+            --admin-plum: #8b5a9f;
+            --admin-plum-light: #a579b9;
+            --admin-plum-dark: #6b4080;
+            --admin-gold: #d4af37;
+            --admin-gold-light: #f0d06c;
+            --admin-gold-dark: #b8941f;
+            --admin-bg: #f8f7fc;
+            --admin-sidebar-bg: #2a1f35;
+            --admin-content-bg: #ffffff;
+            --admin-border: #e5e1ed;
+            --admin-text: #2d2033;
+            --admin-text-light: #6b5e73;
+            --admin-shadow: rgba(139, 90, 159, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --admin-bg: #1a1520;
+            --admin-sidebar-bg: #120d18;
+            --admin-content-bg: #251e2d;
+            --admin-border: #3d3145;
+            --admin-text: #e8e3ed;
+            --admin-text-light: #b8afc2;
+            --admin-shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--admin-bg);
+            color: var(--admin-text);
+            overflow-x: hidden;
+        }
+
+        /* Password Overlay */
+        #password-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--admin-plum) 0%, var(--admin-plum-dark) 100%);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-box {
+            background: var(--admin-content-bg);
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 60px var(--admin-shadow);
+            text-align: center;
+        }
+
+        .password-box h2 {
+            color: var(--admin-plum);
+            margin-bottom: 0.5rem;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .password-box p {
+            color: var(--admin-text-light);
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        .password-box input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--admin-border);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-family: 'Nunito', sans-serif;
+            background: var(--admin-bg);
+            color: var(--admin-text);
+            transition: all 0.3s ease;
+        }
+
+        .password-box input:focus {
+            outline: none;
+            border-color: var(--admin-plum);
+            box-shadow: 0 0 0 3px rgba(139, 90, 159, 0.1);
+        }
+
+        .password-box button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--admin-plum) 0%, var(--admin-plum-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .password-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px var(--admin-shadow);
+        }
+
+        .password-error {
+            color: #ef4444;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        /* Main Layout */
+        #main-content {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            margin-top: 80px;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 280px;
+            background: var(--admin-sidebar-bg);
+            padding: 2rem 0;
+            transition: all 0.3s ease;
+            position: fixed;
+            left: 0;
+            top: 80px;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 4px 0 20px var(--admin-shadow);
+        }
+
+        .admin-sidebar.collapsed {
+            width: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-header h3 {
+            color: var(--admin-gold);
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-left-color: var(--admin-gold);
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--admin-gold);
+            border-left-color: var(--admin-gold);
+        }
+
+        .sidebar-nav a i {
+            font-size: 1.5rem;
+        }
+
+        /* Submenu Styles */
+        .nav-submenu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-left: 2px solid var(--admin-gold);
+            overflow: hidden;
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+        }
+
+        .nav-submenu li {
+            margin: 0;
+        }
+
+        .nav-submenu .nav-sub {
+            padding: 0.75rem 1.5rem 0.75rem 2.5rem;
+            font-size: 0.9rem;
+            opacity: 0.85;
+        }
+
+        .nav-submenu .nav-sub:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-submenu .nav-sub i {
+            font-size: 1.2rem;
+        }
+
+        .nav-parent {
+            cursor: pointer;
+        }
+
+        /* Main Content Area */
+        .admin-main {
+            flex: 1;
+            margin-left: 280px;
+            transition: all 0.3s ease;
+            padding: 2rem;
+            background: var(--admin-bg);
+        }
+
+        .admin-main.expanded {
+            margin-left: 0;
+        }
+
+        /* Toggle Button */
+        .sidebar-toggle {
+            position: fixed;
+            left: 280px;
+            top: 100px;
+            z-index: 101;
+            background: var(--admin-plum);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px var(--admin-shadow);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--admin-plum-light);
+            transform: scale(1.1);
+        }
+
+        .sidebar-toggle.collapsed {
+            left: 20px;
+        }
+
+        .sidebar-toggle i {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-toggle.collapsed i {
+            transform: rotate(180deg);
+        }
+
+        /* Content Frame */
+        .content-frame {
+            background: var(--admin-content-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            min-height: calc(100vh - 180px);
+            box-shadow: 0 4px 20px var(--admin-shadow);
+        }
+
+        .content-frame h2 {
+            color: var(--admin-plum);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.8rem;
+        }
+
+        .content-frame h2 i {
+            font-size: 2rem;
+        }
+
+        .frame-container {
+            display: none;
+        }
+
+        .frame-container.active {
+            display: block;
+        }
+
+        .frame-container iframe {
+            width: 100%;
+            height: calc(100vh - 280px);
+            border: 2px solid var(--admin-border);
+            border-radius: 12px;
+            background: white;
+        }
+
+        /* Header Override */
+        .sticky-header {
+            background: linear-gradient(135deg, var(--admin-plum) 0%, var(--admin-plum-dark) 100%);
+        }
+
+        .sticky-header .logo span {
+            color: var(--admin-gold);
+        }
+
+        .sticky-header .nav-link {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .sticky-header .nav-link:hover {
+            color: var(--admin-gold);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 100%;
+                transform: translateX(-100%);
+            }
+
+            .admin-sidebar.collapsed {
+                transform: translateX(-100%);
+            }
+
+            .admin-sidebar:not(.collapsed) {
+                transform: translateX(0);
+            }
+
+            .admin-main {
+                margin-left: 0;
+            }
+
+            .sidebar-toggle {
+                left: 20px;
+            }
+
+            .sidebar-toggle.collapsed {
+                left: 20px;
+            }
+        }
+
+        /* Loading State */
+        .loading-spinner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: var(--admin-text-light);
+        }
+
+        .loading-spinner i {
+            font-size: 3rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+    <script src="../backend/config.js"></script>
+</head>
+
+<body data-theme="light" data-font="standard" data-sound="off">
+
+    <!-- Password Protection Overlay -->
+    <div id="password-overlay">
+        <div class="password-box">
+            <h2><i class='bx bx-lock-alt'></i>Admin Access</h2>
+            <p>Enter admin password to continue</p>
+            <input type="password" id="admin-password" placeholder="Enter password" autocomplete="off">
+            <button id="submit-password">Unlock Dashboard</button>
+            <p class="password-error" id="password-error">Incorrect password. Please try again.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content">
+        <!-- Header -->
+        <header class="sticky-header">
+            <div class="container">
+                <a href="../index.html" class="logo" aria-label="ADHD Friendly Psychs Home">
+                    <div class="spinner-container">
+                        <img src="../assets/logo/adhd-logo.gif" alt="" class="spinner-logo" aria-hidden="true">
+                    </div>
+                    <span>Admin Dashboard</span>
+                </a>
+                
+                <nav class="main-nav">
+                    <a href="../index.html" class="nav-link">
+                        <i class='bx bx-home'></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="../index.html" class="nav-link">
+                        <i class='bx bx-search'></i>
+                        <span>Find Experts</span>
+                    </a>
+                </nav>
+                
+                <div class="controls">
+                    <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+                        <i class='bx bx-moon'></i>
+                    </button>
+                    <button class="icon-btn" id="logout-btn" aria-label="Logout" title="Logout">
+                        <i class='bx bx-log-out'></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Admin Container -->
+        <div class="admin-container">
+            <!-- Sidebar Toggle Button -->
+            <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+                <i class='bx bx-chevron-left'></i>
+            </button>
+
+            <!-- Sidebar -->
+            <aside class="admin-sidebar" id="admin-sidebar">
+                <div class="sidebar-header">
+                    <h3><i class='bx bx-grid-alt'></i>Admin Tools</h3>
+                </div>
+                <nav>
+                    <ul class="sidebar-nav">
+                        <li>
+                            <a href="#testing" class="nav-tab active" data-tab="testing">
+                                <i class='bx bx-test-tube'></i>
+                                <span>Backend Testing</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#feedback" class="nav-tab" data-tab="feedback">
+                                <i class='bx bx-message-detail'></i>
+                                <span>Feedback Management</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#submissions" class="nav-tab nav-parent" data-tab="submissions">
+                                <i class='bx bx-folder-plus'></i>
+                                <span>User Submissions</span>
+                                <div style="margin-left: auto; display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: rgba(212, 175, 55, 0.2); border-radius: 4px;">Soon</span>
+                                    <i class='bx bx-chevron-down' style="font-size: 1.2rem; transition: transform 0.3s ease;"></i>
+                                </div>
+                            </a>
+                            <ul class="nav-submenu" style="display: none;">
+                                <li>
+                                    <a href="#add-expert" class="nav-tab nav-sub" data-tab="add-expert">
+                                        <i class='bx bx-plus-medical'></i>
+                                        <span>Add Expert</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#add-review" class="nav-tab nav-sub" data-tab="add-review">
+                                        <i class='bx bx-message-square-add'></i>
+                                        <span>Add Review</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#update-expert" class="nav-tab nav-sub" data-tab="update-expert">
+                                        <i class='bx bx-edit-alt'></i>
+                                        <span>Expert Info Update</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <a href="#blog" class="nav-tab" data-tab="blog">
+                                <i class='bx bx-book-content'></i>
+                                <span>Blog Management</span>
+                                <span style="font-size: 0.75rem; margin-left: auto; padding: 0.25rem 0.5rem; background: rgba(212, 175, 55, 0.2); border-radius: 4px;">Soon</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#users" class="nav-tab nav-parent" data-tab="users">
+                                <i class='bx bx-group'></i>
+                                <span>User Management</span>
+                                <div style="margin-left: auto; display: flex; align-items: center; gap: 0.5rem;">
+                                    <span style="font-size: 0.75rem; padding: 0.25rem 0.5rem; background: rgba(212, 175, 55, 0.2); border-radius: 4px;">Soon</span>
+                                    <i class='bx bx-chevron-down' style="font-size: 1.2rem; transition: transform 0.3s ease;"></i>
+                                </div>
+                            </a>
+                            <ul class="nav-submenu" style="display: none;">
+                                <li>
+                                    <a href="#user-login" class="nav-tab nav-sub" data-tab="user-login">
+                                        <i class='bx bx-log-in'></i>
+                                        <span>User Login</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#admin-access" class="nav-tab nav-sub" data-tab="admin-access">
+                                        <i class='bx bx-shield'></i>
+                                        <span>Admin Access</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#blog-users" class="nav-tab nav-sub" data-tab="blog-users">
+                                        <i class='bx bx-user-pin'></i>
+                                        <span>Blog Users</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="admin-main" id="admin-main">
+                <!-- Testing Tab -->
+                <div class="frame-container active" id="testing-container">
+                    <div class="content-frame">
+                        <h2><i class='bx bx-test-tube'></i>Backend Testing Dashboard</h2>
+                        <div id="testing-content" style="padding: 20px;"></div>
+                    </div>
+                </div>
+
+                <!-- Feedback Tab -->
+                <div class="frame-container" id="feedback-container">
+                    <div class="content-frame">
+                        <h2><i class='bx bx-message-detail'></i>Feedback Management</h2>
+                        <div id="feedback-content" style="padding: 20px;"></div>
+                    </div>
+                </div>
+
+                <!-- User Submissions Tab (Coming Soon) -->
+                <div class="frame-container" id="submissions-container">
+                    <div class="content-frame">
+                        <h2><i class='bx bx-folder-plus'></i>User Submissions Management</h2>
+                        <div class="loading-spinner">
+                            <div style="text-align: center;">
+                                <i class='bx bx-time-five'></i>
+                                <p style="margin-top: 1rem;">Manage Add Expert, Add Review, and Expert Update submissions here.</p>
+                                <p style="color: var(--admin-text-light); margin-top: 0.5rem;">Coming soon!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Blog Management Tab (Coming Soon) -->
+                <div class="frame-container" id="blog-container">
+                    <div class="content-frame">
+                        <h2><i class='bx bx-book-content'></i>Blog Management</h2>
+                        <div class="loading-spinner">
+                            <div style="text-align: center;">
+                                <i class='bx bx-time-five'></i>
+                                <p style="margin-top: 1rem;">Create, edit, and manage blog posts here.</p>
+                                <p style="color: var(--admin-text-light); margin-top: 0.5rem;">Coming soon!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User Management Tab (Coming Soon) -->
+                <div class="frame-container" id="users-container">
+                    <div class="content-frame">
+                        <h2><i class='bx bx-group'></i>User Management</h2>
+                        <div class="loading-spinner">
+                            <div style="text-align: center;">
+                                <i class='bx bx-time-five'></i>
+                                <p style="margin-top: 1rem;">Manage user logins, admin access, and blog contributors here.</p>
+                                <p style="color: var(--admin-text-light); margin-top: 0.5rem;">Coming soon!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Password Protection
+        const correctPassword = window.CONFIG.ADMIN_PASSWORD;
+        
+        function simpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString();
+        }
+
+        // Check if already authenticated
+        if (sessionStorage.getItem(window.CONFIG.ADMIN_AUTH_KEY) === simpleHash(correctPassword)) {
+            document.getElementById('password-overlay').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            
+            // Post message to iframes to bypass their password
+            setTimeout(() => {
+                const iframes = document.querySelectorAll('iframe');
+                iframes.forEach(iframe => {
+                    try {
+                        iframe.contentWindow.postMessage({ 
+                            type: 'ADMIN_AUTH', 
+                            authenticated: true 
+                        }, '*');
+                    } catch(e) {
+                        console.log('Could not message iframe:', e);
+                    }
+                });
+            }, 1000);
+        }
+
+        document.getElementById('admin-password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('submit-password').click();
+            }
+        });
+
+        document.getElementById('submit-password').addEventListener('click', function() {
+            const password = document.getElementById('admin-password').value;
+            if (password === correctPassword) {
+                sessionStorage.setItem(window.CONFIG.ADMIN_AUTH_KEY, simpleHash(correctPassword));
+                document.getElementById('password-overlay').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                
+                // Notify iframes to bypass password
+                setTimeout(() => {
+                    const iframes = document.querySelectorAll('iframe');
+                    iframes.forEach(iframe => {
+                        try {
+                            iframe.contentWindow.postMessage({ 
+                                type: 'ADMIN_AUTH', 
+                                authenticated: true 
+                            }, '*');
+                        } catch(e) {
+                            console.log('Could not message iframe:', e);
+                        }
+                    });
+                }, 1000);
+            } else {
+                document.getElementById('password-error').style.display = 'block';
+                document.getElementById('admin-password').value = '';
+                document.getElementById('admin-password').focus();
+            }
+        });
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            sessionStorage.removeItem(window.CONFIG.ADMIN_AUTH_KEY);
+            sessionStorage.removeItem(window.CONFIG.TESTING_AUTH_KEY);
+            window.location.reload();
+        });
+
+        // Auto-focus password input
+        document.getElementById('admin-password').focus();
+
+        // Sidebar Toggle
+        const sidebar = document.getElementById('admin-sidebar');
+        const toggleBtn = document.getElementById('sidebar-toggle');
+        const mainContent = document.getElementById('admin-main');
+
+        toggleBtn.addEventListener('click', function() {
+            sidebar.classList.toggle('collapsed');
+            toggleBtn.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        });
+
+        // Tab Navigation
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const frameContainers = document.querySelectorAll('.frame-container');
+
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Handle parent item clicks (toggle submenu)
+                if (this.classList.contains('nav-parent')) {
+                    const submenu = this.parentElement.querySelector('.nav-submenu');
+                    const chevron = this.querySelector('.bx-chevron-down, .bx-chevron-up');
+                    
+                    if (submenu) {
+                        const isOpen = submenu.style.display === 'block';
+                        submenu.style.display = isOpen ? 'none' : 'block';
+                        
+                        if (chevron) {
+                            chevron.classList.toggle('bx-chevron-down');
+                            chevron.classList.toggle('bx-chevron-up');
+                            chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+                        }
+                    }
+                    return;
+                }
+                
+                // Check if coming soon (for items without submenus)
+                const soonBadge = this.querySelector('[style*="Soon"]');
+                if (soonBadge && !this.classList.contains('nav-parent')) {
+                    return;
+                }
+
+                const targetTab = this.dataset.tab;
+                
+                // Remove active class from all tabs
+                navTabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                // Hide all containers
+                frameContainers.forEach(container => {
+                    container.classList.remove('active');
+                });
+
+                // Show target container
+                document.getElementById(targetTab + '-container').classList.add('active');
+            });
+        });
+
+        // Theme Toggle (reuse from main site)
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+
+        themeToggle.addEventListener('click', function() {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            const icon = this.querySelector('i');
+            icon.className = newTheme === 'light' ? 'bx bx-moon' : 'bx bx-sun';
+        });
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        body.setAttribute('data-theme', savedTheme);
+        const icon = themeToggle.querySelector('i');
+        icon.className = savedTheme === 'light' ? 'bx bx-moon' : 'bx bx-sun';
+
+        // Load external scripts needed for testing and feedback pages
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.body.appendChild(script);
+            });
+        }
+
+        // Load Supabase and backend scripts
+        Promise.all([
+            loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'),
+            loadScript('../backend/supabase-browser.js'),
+            loadScript('../backend/backend-wrapper.js')
+        ]).then(() => {
+            console.log('✅ All backend scripts loaded');
+            initializeTestingPage();
+            initializeFeedbackPage();
+        }).catch(error => {
+            console.error('❌ Failed to load scripts:', error);
+        });
+
+        // Initialize Testing Page Content
+        function initializeTestingPage() {
+            const testingContent = document.getElementById('testing-content');
+            
+            testingContent.innerHTML = `
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+                <style>
+                    #testing-content {
+                        background: #1a1a1a;
+                        color: #fff;
+                        border-radius: 8px;
+                        padding-bottom: 20px !important;
+                    }
+                    
+                    #testing-content .status-grid {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: 15px;
+                        margin-bottom: 30px;
+                    }
+                    
+                    #testing-content .status-card {
+                        background: #2a2a2a;
+                        padding: 15px;
+                        border-radius: 6px;
+                        border: 1px solid #333;
+                    }
+                    
+                    #testing-content .status-card h3 {
+                        font-size: 1rem;
+                        margin-bottom: 10px;
+                        color: #fff;
+                    }
+                    
+                    #testing-content .status-indicator {
+                        font-size: 0.9rem;
+                        padding: 5px 10px;
+                        border-radius: 4px;
+                        display: inline-block;
+                    }
+                    
+                    #testing-content .status-indicator.connected {
+                        background: rgba(16, 185, 129, 0.2);
+                        color: #10b981;
+                    }
+                    
+                    #testing-content .status-indicator.error {
+                        background: rgba(239, 68, 68, 0.2);
+                        color: #ef4444;
+                    }
+                    
+                    #testing-content .status-indicator.testing {
+                        background: rgba(245, 158, 11, 0.2);
+                        color: #f59e0b;
+                    }
+                    
+                    #testing-content .test-section {
+                        background: #2a2a2a;
+                        border-radius: 8px;
+                        margin-bottom: 25px;
+                        overflow: hidden;
+                    }
+                    
+                    #testing-content .test-header {
+                        background: #333;
+                        padding: 15px 20px;
+                        border-bottom: 1px solid #444;
+                    }
+                    
+                    #testing-content .test-header h3 {
+                        font-size: 1.3rem;
+                        margin-bottom: 5px;
+                        color: #fff;
+                    }
+                    
+                    #testing-content .test-header p {
+                        color: #aaa;
+                        font-size: 0.9rem;
+                    }
+                    
+                    #testing-content .test-body {
+                        padding: 20px;
+                    }
+                    
+                    #testing-content button {
+                        background: #3b82f6;
+                        color: #fff;
+                        border: none;
+                        padding: 10px 20px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 0.9rem;
+                        transition: all 0.2s;
+                        margin-right: 10px;
+                        margin-bottom: 10px;
+                    }
+                    
+                    #testing-content button:hover {
+                        background: #2563eb;
+                    }
+                    
+                    #testing-content .result-card {
+                        background: #1a1a1a;
+                        border: 1px solid #444;
+                        border-radius: 6px;
+                        padding: 15px;
+                        margin-bottom: 15px;
+                    }
+                    
+                    #testing-content .result-card h4 {
+                        font-size: 1rem;
+                        margin-bottom: 12px;
+                        color: #fff;
+                    }
+                    
+                    #testing-content .metric {
+                        display: flex;
+                        justify-content: space-between;
+                        padding: 6px 0;
+                        border-bottom: 1px solid #333;
+                        font-size: 0.9rem;
+                    }
+                    
+                    #testing-content .metric:last-child {
+                        border-bottom: none;
+                    }
+                    
+                    #testing-content .metric-label {
+                        color: #aaa;
+                    }
+                    
+                    #testing-content .metric-value {
+                        color: #fff;
+                        font-family: 'JetBrains Mono', monospace;
+                    }
+                </style>
+
+                <div class="status-grid">
+                    <div class="status-card">
+                        <h3>🔵 Supabase Connection</h3>
+                        <div class="status-indicator testing" id="supabase-connection">⏳ Testing...</div>
+                        <div style="margin-top: 5px; font-size: 0.85rem; color: #666;" id="supabase-latency">Latency: -</div>
+                    </div>
+                    <div class="status-card">
+                        <h3>🟢 Google Sheets Connection</h3>
+                        <div class="status-indicator testing" id="sheets-connection">⏳ Testing...</div>
+                        <div style="margin-top: 5px; font-size: 0.85rem; color: #666;" id="sheets-latency">Latency: -</div>
+                    </div>
+                </div>
+
+                <div class="test-section" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border: 2px solid #60a5fa;">
+                    <div class="test-header">
+                        <h3 style="color: #fff;">⚡ Comprehensive Performance Test</h3>
+                        <p style="color: #e0e7ff;">Run all tests and generate a complete comparison report</p>
+                    </div>
+                    <div class="test-body">
+                        <button onclick="window.testAllComprehensive()" style="background: linear-gradient(135deg, #10b981, #059669); font-size: 1.1rem; padding: 12px 24px; font-weight: bold;">🚀 RUN ALL TESTS</button>
+                        <div id="comprehensive-results"></div>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <div class="test-header">
+                        <h3>📋 Test: Dropdown Data</h3>
+                        <p>Fetches cities, professions, and modes for filter dropdowns</p>
+                    </div>
+                    <div class="test-body">
+                        <button onclick="window.testDropdownSupabase()">🔵 Test Supabase</button>
+                        <button onclick="window.testDropdownSheets()">🟢 Test Google Sheets</button>
+                        <button onclick="window.testDropdownCompare()">🔄 Compare Both</button>
+                        <div id="dropdown-results"></div>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <div class="test-header">
+                        <h3>🔍 Test: Filtered Search</h3>
+                        <p>Search professionals with filters</p>
+                    </div>
+                    <div class="test-body">
+                        <div style="margin-bottom: 20px;">
+                            <label style="color: #aaa; margin-right: 10px;">City:</label>
+                            <select id="filter-city" style="background: #1a1a1a; border: 1px solid #444; color: #fff; padding: 8px; border-radius: 4px; margin-right: 20px;">
+                                <option value="">All Cities</option>
+                            </select>
+                            <label style="color: #aaa; margin-right: 10px;">Profession:</label>
+                            <select id="filter-profession" style="background: #1a1a1a; border: 1px solid #444; color: #fff; padding: 8px; border-radius: 4px; margin-right: 20px;">
+                                <option value="">All Professions</option>
+                            </select>
+                            <label style="color: #aaa; margin-right: 10px;">Mode:</label>
+                            <select id="filter-mode" style="background: #1a1a1a; border: 1px solid #444; color: #fff; padding: 8px; border-radius: 4px;">
+                                <option value="">All Modes</option>
+                            </select>
+                        </div>
+                        <button onclick="window.testFilteredSupabase()">🔵 Test Supabase</button>
+                        <button onclick="window.testFilteredSheets()">🟢 Test Google Sheets</button>
+                        <button onclick="window.testFilteredCompare()">🔄 Compare Both</button>
+                        <div id="filtered-results"></div>
+                    </div>
+                </div>
+
+                <div class="test-section">
+                    <div class="test-header">
+                        <h3>👤 Test: Single Professional by ID</h3>
+                        <p>Fetch a single professional record</p>
+                    </div>
+                    <div class="test-body">
+                        <label style="color: #aaa; margin-right: 10px;">MHP ID:</label>
+                        <input type="text" id="single-mhpid" value="MHP0001" style="background: #1a1a1a; border: 1px solid #444; color: #fff; padding: 8px; border-radius: 4px; margin-right: 20px; margin-bottom: 10px;">
+                        <br>
+                        <button onclick="window.testSingleSupabase()">🔵 Test Supabase</button>
+                        <button onclick="window.testSingleSheets()">🟢 Test Google Sheets</button>
+                        <button onclick="window.testSingleCompare()">🔄 Compare Both</button>
+                        <div id="single-results"></div>
+                    </div>
+                </div>
+            `;
+
+            // Test functions
+            window.testDropdownSupabase = async function() {
+                const resultsDiv = document.getElementById('dropdown-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Testing Supabase...</p>';
+                
+                try {
+                    window.BackendWrapper.switchBackend('supabase');
+                    const start = performance.now();
+                    const result = await window.BackendWrapper.fetchDropdownData();
+                    const latency = Math.round(performance.now() - start);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🔵 Supabase Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #10b981;">${latency}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Cities</span>
+                                <span class="metric-value">${result.cities?.length || 0}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Professions</span>
+                                <span class="metric-value">${result.professions?.length || 0}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Modes</span>
+                                <span class="metric-value">${result.modes?.length || 0}</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Populate dropdowns
+                    populateSelect('filter-city', result.cities);
+                    populateSelect('filter-profession', result.professions);
+                    populateSelect('filter-mode', result.modes);
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            window.testDropdownSheets = async function() {
+                const resultsDiv = document.getElementById('dropdown-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Testing Google Sheets...</p>';
+                
+                try {
+                    window.BackendWrapper.switchBackend('sheets');
+                    const start = performance.now();
+                    const result = await window.BackendWrapper.fetchDropdownData();
+                    const latency = Math.round(performance.now() - start);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🟢 Google Sheets Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #f59e0b;">${latency}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Cities</span>
+                                <span class="metric-value">${result.cities?.length || 0}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Professions</span>
+                                <span class="metric-value">${result.professions?.length || 0}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Modes</span>
+                                <span class="metric-value">${result.modes?.length || 0}</span>
+                            </div>
+                        </div>
+                    `;
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            window.testDropdownCompare = async function() {
+                const resultsDiv = document.getElementById('dropdown-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Comparing both...</p>';
+                
+                const latencies = {};
+                
+                try {
+                    console.log('\n🔄 ===== DROPDOWN COMPARE TEST STARTED ===== ');
+                    
+                    // Test Supabase
+                    console.log('\n🔵 Switching to Supabase...');
+                    window.BackendWrapper.switchBackend('supabase');
+                    console.log('🔵 Backend is now:', window.BackendWrapper.getCurrentBackend());
+                    const start1 = performance.now();
+                    const result1 = await window.BackendWrapper.fetchDropdownData();
+                    latencies.supabase = Math.round(performance.now() - start1);
+                    console.log(`🔵 Supabase returned ${result1.cities?.length || 0} cities, ${result1.professions?.length || 0} professions, ${result1.modes?.length || 0} modes in ${latencies.supabase}ms`);
+                    console.log('🔵 Supabase first 3 cities:', result1.cities?.slice(0, 3));
+                    
+                    // Test Google Sheets
+                    console.log('\n🟢 Switching to Google Sheets...');
+                    window.BackendWrapper.switchBackend('sheets');
+                    console.log('🟢 Backend is now:', window.BackendWrapper.getCurrentBackend());
+                    const start2 = performance.now();
+                    const result2 = await window.BackendWrapper.fetchDropdownData();
+                    latencies.sheets = Math.round(performance.now() - start2);
+                    console.log(`🟢 Sheets returned ${result2.cities?.length || 0} cities, ${result2.professions?.length || 0} professions, ${result2.modes?.length || 0} modes in ${latencies.sheets}ms`);
+                    console.log('🟢 Sheets first 3 cities:', result2.cities?.slice(0, 3));
+                    
+                    console.log('\n⚡ LATENCY COMPARISON:');
+                    console.log(`   Supabase: ${latencies.supabase}ms`);
+                    console.log(`   Sheets: ${latencies.sheets}ms`);
+                    console.log(`   Difference: ${Math.abs(latencies.sheets - latencies.supabase)}ms`);
+                    console.log('\n🔄 ===== DROPDOWN COMPARE TEST COMPLETED ===== \n');
+                    
+                    const diff = latencies.sheets - latencies.supabase;
+                    const faster = diff > 0 ? 'Supabase' : 'Google Sheets';
+                    const improvement = Math.round(Math.abs(diff) / Math.max(latencies.sheets, latencies.supabase) * 100);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🔵 Supabase Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #10b981;">${latencies.supabase}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Data Count</span>
+                                <span class="metric-value">${result1.cities?.length || 0}c, ${result1.professions?.length || 0}p, ${result1.modes?.length || 0}m</span>
+                            </div>
+                        </div>
+                        <div class="result-card">
+                            <h4>🟢 Google Sheets Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #f59e0b;">${latencies.sheets}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Data Count</span>
+                                <span class="metric-value">${result2.cities?.length || 0}c, ${result2.professions?.length || 0}p, ${result2.modes?.length || 0}m</span>
+                            </div>
+                        </div>
+                        <div class="result-card">
+                            <h4>⚡ Comparison</h4>
+                            <div class="metric">
+                                <span class="metric-label">Winner</span>
+                                <span class="metric-value" style="color: #10b981;">${faster} (${improvement}% faster)</span>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 15px;">
+                            <button onclick="window.exportDropdownDiscord(event)" style="background: linear-gradient(135deg, #5865F2, #404EED); color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; font-weight: bold;">
+                                📋 Export for Discord
+                            </button>
+                        </div>
+                    `;
+                    
+                    // Store results for export
+                    window.dropdownTestResults = {
+                        result1,
+                        result2,
+                        latencies,
+                        faster,
+                        improvement,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    populateSelect('filter-city', result1.cities);
+                    populateSelect('filter-profession', result1.professions);
+                    populateSelect('filter-mode', result1.modes);
+                } catch (error) {
+                    console.error('❌ Dropdown compare error:', error);
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            window.testFilteredSupabase = async function() {
+                const resultsDiv = document.getElementById('filtered-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Testing Supabase...</p>';
+                
+                const filters = {
+                    city: document.getElementById('filter-city').value,
+                    profession: document.getElementById('filter-profession').value,
+                    mode: document.getElementById('filter-mode').value
+                };
+                
+                try {
+                    window.BackendWrapper.switchBackend('supabase');
+                    const start = performance.now();
+                    const result = await window.BackendWrapper.fetchDoctorsData(filters);
+                    const latency = Math.round(performance.now() - start);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🔵 Supabase Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #10b981;">${latency}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Professionals Found</span>
+                                <span class="metric-value">${result.length}</span>
+                            </div>
+                        </div>
+                    `;
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            window.testFilteredSheets = async function() {
+                const resultsDiv = document.getElementById('filtered-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Testing Google Sheets...</p>';
+                
+                const filters = {
+                    city: document.getElementById('filter-city').value,
+                    profession: document.getElementById('filter-profession').value,
+                    mode: document.getElementById('filter-mode').value
+                };
+                
+                try {
+                    window.BackendWrapper.switchBackend('sheets');
+                    const start = performance.now();
+                    const result = await window.BackendWrapper.fetchDoctorsData(filters);
+                    const latency = Math.round(performance.now() - start);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🟢 Google Sheets Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #f59e0b;">${latency}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Professionals Found</span>
+                                <span class="metric-value">${result.length}</span>
+                            </div>
+                        </div>
+                    `;
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            window.testFilteredCompare = async function() {
+                const resultsDiv = document.getElementById('filtered-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Comparing both...</p>';
+                
+                const filters = {
+                    city: document.getElementById('filter-city').value,
+                    profession: document.getElementById('filter-profession').value,
+                    mode: document.getElementById('filter-mode').value
+                };
+                
+                const latencies = {};
+                
+                try {
+                    console.log('\n🔄 ===== FILTERED SEARCH COMPARE TEST STARTED ===== ');
+                    console.log('🎯 Filters:', filters);
+                    
+                    // Test Supabase
+                    console.log('\n🔵 Switching to Supabase...');
+                    window.BackendWrapper.switchBackend('supabase');
+                    console.log('🔵 Backend is now:', window.BackendWrapper.getCurrentBackend());
+                    const start1 = performance.now();
+                    const result1 = await window.BackendWrapper.fetchDoctorsData(filters);
+                    latencies.supabase = Math.round(performance.now() - start1);
+                    console.log(`🔵 Supabase returned ${result1.length} professionals in ${latencies.supabase}ms`);
+                    console.log('🔵 Supabase first result:', result1[0]?.full_name, '-', result1[0]?.mhp_code);
+                    
+                    // Test Google Sheets
+                    console.log('\n🟢 Switching to Google Sheets...');
+                    window.BackendWrapper.switchBackend('sheets');
+                    console.log('🟢 Backend is now:', window.BackendWrapper.getCurrentBackend());
+                    const start2 = performance.now();
+                    const result2 = await window.BackendWrapper.fetchDoctorsData(filters);
+                    latencies.sheets = Math.round(performance.now() - start2);
+                    console.log(`🟢 Sheets returned ${result2.length} professionals in ${latencies.sheets}ms`);
+                    console.log('🟢 Sheets first result:', result2[0]?.full_name, '-', result2[0]?.mhp_code);
+                    
+                    console.log('\n⚡ LATENCY COMPARISON:');
+                    console.log(`   Supabase: ${latencies.supabase}ms`);
+                    console.log(`   Sheets: ${latencies.sheets}ms`);
+                    console.log(`   Difference: ${Math.abs(latencies.sheets - latencies.supabase)}ms`);
+                    console.log('\n🔄 ===== FILTERED SEARCH COMPARE TEST COMPLETED ===== \n');
+                    
+                    const diff = latencies.sheets - latencies.supabase;
+                    const faster = diff > 0 ? 'Supabase' : 'Google Sheets';
+                    const improvement = Math.round(Math.abs(diff) / Math.max(latencies.sheets, latencies.supabase) * 100);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🔵 Supabase Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #10b981;">${latencies.supabase}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Professionals Found</span>
+                                <span class="metric-value">${result1.length}</span>
+                            </div>
+                        </div>
+                        <div class="result-card">
+                            <h4>🟢 Google Sheets Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #f59e0b;">${latencies.sheets}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Professionals Found</span>
+                                <span class="metric-value">${result2.length}</span>
+                            </div>
+                        </div>
+                        <div class="result-card">
+                            <h4>⚡ Comparison</h4>
+                            <div class="metric">
+                                <span class="metric-label">Winner</span>
+                                <span class="metric-value" style="color: #10b981;">${faster} (${improvement}% faster)</span>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 15px;">
+                            <button onclick="window.exportFilteredDiscord(event)" style="background: linear-gradient(135deg, #5865F2, #404EED); color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; font-weight: bold;">
+                                📋 Export for Discord
+                            </button>
+                        </div>
+                    `;
+                    
+                    // Store results for export
+                    window.filteredTestResults = {
+                        filters,
+                        result1,
+                        result2,
+                        latencies,
+                        faster,
+                        improvement,
+                        timestamp: new Date().toISOString()
+                    };
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            window.testSingleSupabase = async function() {
+                const resultsDiv = document.getElementById('single-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Testing Supabase...</p>';
+                
+                const mhpid = document.getElementById('single-mhpid').value || 'MHP0001';
+                
+                try {
+                    window.BackendWrapper.switchBackend('supabase');
+                    const start = performance.now();
+                    const result = await window.BackendWrapper.fetchDoctorById(mhpid);
+                    const latency = Math.round(performance.now() - start);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🔵 Supabase Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #10b981;">${latency}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Name</span>
+                                <span class="metric-value">${result?.name || 'Not found'}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Reviews</span>
+                                <span class="metric-value">${result?.reviews?.length || 0}</span>
+                            </div>
+                        </div>
+                    `;
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            window.testSingleSheets = async function() {
+                const resultsDiv = document.getElementById('single-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Testing Google Sheets...</p>';
+                
+                const mhpid = document.getElementById('single-mhpid').value || 'MHP0001';
+                
+                try {
+                    window.BackendWrapper.switchBackend('sheets');
+                    const start = performance.now();
+                    const result = await window.BackendWrapper.fetchDoctorById(mhpid);
+                    const latency = Math.round(performance.now() - start);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🟢 Google Sheets Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #f59e0b;">${latency}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Name</span>
+                                <span class="metric-value">${result?.name || 'Not found'}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Reviews</span>
+                                <span class="metric-value">${result?.reviews?.length || 0}</span>
+                            </div>
+                        </div>
+                    `;
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            window.testSingleCompare = async function() {
+                const resultsDiv = document.getElementById('single-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b;">Comparing both...</p>';
+                
+                const mhpid = document.getElementById('single-mhpid').value || 'MHP0001';
+                const latencies = {};
+                
+                try {
+                    console.log('\n🔄 ===== SINGLE PROFESSIONAL COMPARE TEST STARTED ===== ');
+                    console.log('🆔 MHPID:', mhpid);
+                    
+                    // Test Supabase
+                    console.log('\n🔵 Switching to Supabase...');
+                    window.BackendWrapper.switchBackend('supabase');
+                    console.log('🔵 Backend is now:', window.BackendWrapper.getCurrentBackend());
+                    const start1 = performance.now();
+                    const result1 = await window.BackendWrapper.fetchDoctorById(mhpid);
+                    latencies.supabase = Math.round(performance.now() - start1);
+                    console.log(`🔵 Supabase returned in ${latencies.supabase}ms`);
+                    console.log('🔵 Supabase result:', result1?.name, '- Reviews:', result1?.reviews?.length || 0);
+                    
+                    // Test Google Sheets
+                    console.log('\n🟢 Switching to Google Sheets...');
+                    window.BackendWrapper.switchBackend('sheets');
+                    console.log('🟢 Backend is now:', window.BackendWrapper.getCurrentBackend());
+                    const start2 = performance.now();
+                    const result2 = await window.BackendWrapper.fetchDoctorById(mhpid);
+                    latencies.sheets = Math.round(performance.now() - start2);
+                    console.log(`🟢 Sheets returned in ${latencies.sheets}ms`);
+                    console.log('🟢 Sheets result:', result2?.name, '- Reviews:', result2?.reviews?.length || 0);
+                    
+                    console.log('\n⚡ LATENCY COMPARISON:');
+                    console.log(`   Supabase: ${latencies.supabase}ms`);
+                    console.log(`   Sheets: ${latencies.sheets}ms`);
+                    console.log(`   Difference: ${Math.abs(latencies.sheets - latencies.supabase)}ms`);
+                    console.log('\n🔄 ===== SINGLE PROFESSIONAL COMPARE TEST COMPLETED ===== \n');
+                    
+                    const diff = latencies.sheets - latencies.supabase;
+                    const faster = diff > 0 ? 'Supabase' : 'Google Sheets';
+                    const improvement = Math.round(Math.abs(diff) / Math.max(latencies.sheets, latencies.supabase) * 100);
+                    
+                    resultsDiv.innerHTML = `
+                        <div class="result-card">
+                            <h4>🔵 Supabase Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #10b981;">${latencies.supabase}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Name</span>
+                                <span class="metric-value">${result1?.name || 'Not found'}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Reviews</span>
+                                <span class="metric-value">${result1?.reviews?.length || 0}</span>
+                            </div>
+                        </div>
+                        <div class="result-card">
+                            <h4>🟢 Google Sheets Results</h4>
+                            <div class="metric">
+                                <span class="metric-label">Response Time</span>
+                                <span class="metric-value" style="color: #f59e0b;">${latencies.sheets}ms</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Name</span>
+                                <span class="metric-value">${result2?.name || 'Not found'}</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-label">Reviews</span>
+                                <span class="metric-value">${result2?.reviews?.length || 0}</span>
+                            </div>
+                        </div>
+                        <div class="result-card">
+                            <h4>⚡ Comparison</h4>
+                            <div class="metric">
+                                <span class="metric-label">Winner</span>
+                                <span class="metric-value" style="color: #10b981;">${faster} (${improvement}% faster)</span>
+                            </div>
+                        </div>
+                        <div style="text-align: center; margin-top: 15px;">
+                            <button onclick="window.exportSingleDiscord(event)" style="background: linear-gradient(135deg, #5865F2, #404EED); color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9rem; font-weight: bold;">
+                                📋 Export for Discord
+                            </button>
+                        </div>
+                    `;
+                    
+                    // Store results for export
+                    window.singleTestResults = {
+                        mhpid,
+                        result1,
+                        result2,
+                        latencies,
+                        faster,
+                        improvement,
+                        timestamp: new Date().toISOString()
+                    };
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444;">Error: ${error.message}</p>`;
+                }
+            };
+
+            function populateSelect(id, items) {
+                const select = document.getElementById(id);
+                if (!select) return;
+                
+                const currentValue = select.value;
+                const firstOption = select.options[0];
+                select.innerHTML = '';
+                select.appendChild(firstOption);
+                
+                items?.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item;
+                    option.textContent = item;
+                    select.appendChild(option);
+                });
+                
+                if (currentValue && items?.includes(currentValue)) {
+                    select.value = currentValue;
+                }
+            }
+
+            // Export functions for individual tests
+            window.exportDropdownDiscord = function(event) {
+                if (!window.dropdownTestResults) {
+                    alert('⚠️ No test results available. Please run the dropdown comparison test first!');
+                    return;
+                }
+                
+                const r = window.dropdownTestResults;
+                const date = new Date(r.timestamp).toLocaleString();
+                
+                const report = `# 📊 Dropdown Data Test - Backend Comparison
+> Generated: ${date}
+
+## Results
+\`\`\`
+🔵 Supabase:       ${r.latencies.supabase}ms
+🟢 Google Sheets:  ${r.latencies.sheets}ms
+
+Data Quality:
+  Supabase:
+    Cities: ${r.result1.cities?.length || 0}
+    Professions: ${r.result1.professions?.length || 0}
+    Modes: ${r.result1.modes?.length || 0}
+  
+  Google Sheets:
+    Cities: ${r.result2.cities?.length || 0}
+    Professions: ${r.result2.professions?.length || 0}
+    Modes: ${r.result2.modes?.length || 0}
+
+✨ Winner: ${r.faster === 'Supabase' ? '🔵' : '🟢'} ${r.faster} (${r.improvement}% faster)
+\`\`\``;
+                
+                copyToClipboardWithFeedback(report, event.target);
+            };
+            
+            window.exportFilteredDiscord = function(event) {
+                if (!window.filteredTestResults) {
+                    alert('⚠️ No test results available. Please run the filtered search comparison test first!');
+                    return;
+                }
+                
+                const r = window.filteredTestResults;
+                const date = new Date(r.timestamp).toLocaleString();
+                
+                const report = `# 🔍 Filtered Search Test - Backend Comparison
+> Generated: ${date}
+
+## Test Parameters
+\`\`\`
+City: ${r.filters.city || 'Any'}
+Profession: ${r.filters.profession || 'Any'}
+Mode: ${r.filters.mode || 'Any'}
+\`\`\`
+
+## Results
+\`\`\`
+🔵 Supabase:       ${r.latencies.supabase}ms
+   Found: ${r.result1.length} professionals
+
+🟢 Google Sheets:  ${r.latencies.sheets}ms
+   Found: ${r.result2.length} professionals
+
+✨ Winner: ${r.faster === 'Supabase' ? '🔵' : '🟢'} ${r.faster} (${r.improvement}% faster)
+\`\`\``;
+                
+                copyToClipboardWithFeedback(report, event.target);
+            };
+            
+            window.exportSingleDiscord = function(event) {
+                if (!window.singleTestResults) {
+                    alert('⚠️ No test results available. Please run the single professional comparison test first!');
+                    return;
+                }
+                
+                const r = window.singleTestResults;
+                const date = new Date(r.timestamp).toLocaleString();
+                
+                const report = `# 👤 Single Professional Test - Backend Comparison
+> Generated: ${date}
+> MHP ID: ${r.mhpid}
+
+## Results
+\`\`\`
+🔵 Supabase:       ${r.latencies.supabase}ms
+   Name: ${r.result1?.name || 'Not found'}
+   Reviews: ${r.result1?.reviews?.length || 0}
+
+🟢 Google Sheets:  ${r.latencies.sheets}ms
+   Name: ${r.result2?.name || 'Not found'}
+   Reviews: ${r.result2?.reviews?.length || 0}
+
+✨ Winner: ${r.faster === 'Supabase' ? '🔵' : '🟢'} ${r.faster} (${r.improvement}% faster)
+\`\`\``;
+                
+                copyToClipboardWithFeedback(report, event.target);
+            };
+            
+            // Helper function for clipboard copy with visual feedback
+            function copyToClipboardWithFeedback(text, button) {
+                navigator.clipboard.writeText(text).then(() => {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '✅ Copied to Clipboard!';
+                    button.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                    
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.style.background = 'linear-gradient(135deg, #5865F2, #404EED)';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy:', err);
+                    alert('❌ Failed to copy to clipboard. Please try again.');
+                });
+            }
+
+            // Comprehensive test function
+            window.testAllComprehensive = async function() {
+                const resultsDiv = document.getElementById('comprehensive-results');
+                resultsDiv.innerHTML = '<p style="color: #f59e0b; font-size: 1.1rem; text-align: center;">🔄 Running comprehensive tests...</p>';
+                
+                console.log('\n\n🚀 ========================================');
+                console.log('🚀 COMPREHENSIVE TEST SUITE STARTED');
+                console.log('🚀 ========================================\n');
+                
+                const results = {
+                    dropdown: { supabase: null, sheets: null },
+                    filtered: { supabase: null, sheets: null },
+                    single: { supabase: null, sheets: null }
+                };
+                
+                const latencies = {
+                    dropdown: { supabase: 0, sheets: 0 },
+                    filtered: { supabase: 0, sheets: 0 },
+                    single: { supabase: 0, sheets: 0 }
+                };
+                
+                try {
+                    // Test 1: Dropdown Data
+                    console.log('📊 TEST 1: DROPDOWN DATA');
+                    console.log('─────────────────────────');
+                    console.log('🔵 Fetching from Supabase...');
+                    window.BackendWrapper.switchBackend('supabase');
+                    const dropdownStart1 = performance.now();
+                    results.dropdown.supabase = await window.BackendWrapper.fetchDropdownData();
+                    latencies.dropdown.supabase = Math.round(performance.now() - dropdownStart1);
+                    console.log(`✅ Supabase: ${latencies.dropdown.supabase}ms | ${results.dropdown.supabase.cities?.length || 0} cities, ${results.dropdown.supabase.professions?.length || 0} professions`);
+                    
+                    console.log('🟢 Fetching from Google Sheets...');
+                    window.BackendWrapper.switchBackend('sheets');
+                    const dropdownStart2 = performance.now();
+                    results.dropdown.sheets = await window.BackendWrapper.fetchDropdownData();
+                    latencies.dropdown.sheets = Math.round(performance.now() - dropdownStart2);
+                    console.log(`✅ Sheets: ${latencies.dropdown.sheets}ms | ${results.dropdown.sheets.cities?.length || 0} cities, ${results.dropdown.sheets.professions?.length || 0} professions`);
+                    console.log(`⚡ Winner: ${latencies.dropdown.sheets > latencies.dropdown.supabase ? 'Supabase' : 'Sheets'} (Diff: ${Math.abs(latencies.dropdown.sheets - latencies.dropdown.supabase)}ms)\n`);
+                    
+                    // Test 2: Filtered Search (use first city and profession from dropdown)
+                    const testFilters = {
+                        city: results.dropdown.supabase.cities?.[0] || '',
+                        profession: results.dropdown.supabase.professions?.[0] || '',
+                        mode: results.dropdown.supabase.modes?.[0] || ''
+                    };
+                    
+                    console.log('🔍 TEST 2: FILTERED SEARCH');
+                    console.log('─────────────────────────');
+                    console.log('Filters:', testFilters);
+                    console.log('🔵 Fetching from Supabase...');
+                    window.BackendWrapper.switchBackend('supabase');
+                    const filteredStart1 = performance.now();
+                    results.filtered.supabase = await window.BackendWrapper.fetchDoctorsData(testFilters);
+                    latencies.filtered.supabase = Math.round(performance.now() - filteredStart1);
+                    console.log(`✅ Supabase: ${latencies.filtered.supabase}ms | ${results.filtered.supabase.length} professionals`);
+                    
+                    console.log('🟢 Fetching from Google Sheets...');
+                    window.BackendWrapper.switchBackend('sheets');
+                    const filteredStart2 = performance.now();
+                    results.filtered.sheets = await window.BackendWrapper.fetchDoctorsData(testFilters);
+                    latencies.filtered.sheets = Math.round(performance.now() - filteredStart2);
+                    console.log(`✅ Sheets: ${latencies.filtered.sheets}ms | ${results.filtered.sheets.length} professionals`);
+                    console.log(`⚡ Winner: ${latencies.filtered.sheets > latencies.filtered.supabase ? 'Supabase' : 'Sheets'} (Diff: ${Math.abs(latencies.filtered.sheets - latencies.filtered.supabase)}ms)\n`);
+                    
+                    // Test 3: Single Professional (use first result from filtered)
+                    const testMhpid = results.filtered.supabase?.[0]?.mhp_code || 'MHP0001';
+                    
+                    console.log('👤 TEST 3: SINGLE PROFESSIONAL');
+                    console.log('─────────────────────────');
+                    console.log('MHPID:', testMhpid);
+                    console.log('🔵 Fetching from Supabase...');
+                    window.BackendWrapper.switchBackend('supabase');
+                    const singleStart1 = performance.now();
+                    results.single.supabase = await window.BackendWrapper.fetchDoctorById(testMhpid);
+                    latencies.single.supabase = Math.round(performance.now() - singleStart1);
+                    console.log(`✅ Supabase: ${latencies.single.supabase}ms | ${results.single.supabase?.name} | ${results.single.supabase?.reviews?.length || 0} reviews`);
+                    
+                    console.log('🟢 Fetching from Google Sheets...');
+                    window.BackendWrapper.switchBackend('sheets');
+                    const singleStart2 = performance.now();
+                    results.single.sheets = await window.BackendWrapper.fetchDoctorById(testMhpid);
+                    latencies.single.sheets = Math.round(performance.now() - singleStart2);
+                    console.log(`✅ Sheets: ${latencies.single.sheets}ms | ${results.single.sheets?.name} | ${results.single.sheets?.reviews?.length || 0} reviews`);
+                    console.log(`⚡ Winner: ${latencies.single.sheets > latencies.single.supabase ? 'Supabase' : 'Sheets'} (Diff: ${Math.abs(latencies.single.sheets - latencies.single.supabase)}ms)\n`);
+                    
+                    // Calculate totals and winners
+                    const totalSupabase = latencies.dropdown.supabase + latencies.filtered.supabase + latencies.single.supabase;
+                    const totalSheets = latencies.dropdown.sheets + latencies.filtered.sheets + latencies.single.sheets;
+                    const totalDiff = totalSheets - totalSupabase;
+                    const overallWinner = totalDiff > 0 ? 'Supabase' : 'Google Sheets';
+                    const overallImprovement = Math.round(Math.abs(totalDiff) / Math.max(totalSheets, totalSupabase) * 100);
+                    
+                    console.log('🏆 FINAL RESULTS');
+                    console.log('════════════════');
+                    console.log(`Total Supabase: ${totalSupabase}ms`);
+                    console.log(`Total Sheets: ${totalSheets}ms`);
+                    console.log(`Difference: ${Math.abs(totalDiff)}ms`);
+                    console.log(`Overall Winner: ${overallWinner} (${overallImprovement}% faster)`);
+                    console.log('\n🚀 ========================================');
+                    console.log('🚀 COMPREHENSIVE TEST SUITE COMPLETED');
+                    console.log('🚀 ========================================\n\n');
+                    
+                    // Generate report
+                    resultsDiv.innerHTML = `
+                        <div style="background: #0f172a; border: 2px solid #10b981; border-radius: 8px; padding: 20px; margin-top: 20px;">
+                            <h2 style="color: #10b981; text-align: center; margin-bottom: 20px; font-size: 1.5rem;">🏆 Comprehensive Performance Report</h2>
+                            
+                            <div class="result-card" style="background: #1e293b; margin-bottom: 15px;">
+                                <h4 style="color: #60a5fa; font-size: 1.2rem;">📊 Test 1: Dropdown Data</h4>
+                                <div class="metric">
+                                    <span class="metric-label">🔵 Supabase</span>
+                                    <span class="metric-value" style="color: #10b981;">${latencies.dropdown.supabase}ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">🟢 Google Sheets</span>
+                                    <span class="metric-value" style="color: #f59e0b;">${latencies.dropdown.sheets}ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Data Quality</span>
+                                    <span class="metric-value">🔵 ${results.dropdown.supabase.cities?.length || 0}c, ${results.dropdown.supabase.professions?.length || 0}p, ${results.dropdown.supabase.modes?.length || 0}m | 🟢 ${results.dropdown.sheets.cities?.length || 0}c, ${results.dropdown.sheets.professions?.length || 0}p, ${results.dropdown.sheets.modes?.length || 0}m</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Winner</span>
+                                    <span class="metric-value" style="color: #10b981;">${latencies.dropdown.sheets > latencies.dropdown.supabase ? '🔵 Supabase' : '🟢 Google Sheets'} (${Math.round(Math.abs(latencies.dropdown.sheets - latencies.dropdown.supabase) / Math.max(latencies.dropdown.sheets, latencies.dropdown.supabase) * 100)}% faster)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="result-card" style="background: #1e293b; margin-bottom: 15px;">
+                                <h4 style="color: #60a5fa; font-size: 1.2rem;">🔍 Test 2: Filtered Search</h4>
+                                <div class="metric">
+                                    <span class="metric-label">Test Filters</span>
+                                    <span class="metric-value" style="font-size: 0.85rem;">${testFilters.city || 'Any'} / ${testFilters.profession || 'Any'} / ${testFilters.mode || 'Any'}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">🔵 Supabase</span>
+                                    <span class="metric-value" style="color: #10b981;">${latencies.filtered.supabase}ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">🟢 Google Sheets</span>
+                                    <span class="metric-value" style="color: #f59e0b;">${latencies.filtered.sheets}ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Results Count</span>
+                                    <span class="metric-value">🔵 ${results.filtered.supabase?.length || 0} | 🟢 ${results.filtered.sheets?.length || 0}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Winner</span>
+                                    <span class="metric-value" style="color: #10b981;">${latencies.filtered.sheets > latencies.filtered.supabase ? '🔵 Supabase' : '🟢 Google Sheets'} (${Math.round(Math.abs(latencies.filtered.sheets - latencies.filtered.supabase) / Math.max(latencies.filtered.sheets, latencies.filtered.supabase) * 100)}% faster)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="result-card" style="background: #1e293b; margin-bottom: 15px;">
+                                <h4 style="color: #60a5fa; font-size: 1.2rem;">👤 Test 3: Single Professional (${testMhpid})</h4>
+                                <div class="metric">
+                                    <span class="metric-label">🔵 Supabase</span>
+                                    <span class="metric-value" style="color: #10b981;">${latencies.single.supabase}ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">🟢 Google Sheets</span>
+                                    <span class="metric-value" style="color: #f59e0b;">${latencies.single.sheets}ms</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Professional Name</span>
+                                    <span class="metric-value" style="font-size: 0.85rem;">🔵 ${results.single.supabase?.name || 'N/A'} | 🟢 ${results.single.sheets?.name || 'N/A'}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Reviews Count</span>
+                                    <span class="metric-value">🔵 ${results.single.supabase?.reviews?.length || 0} | 🟢 ${results.single.sheets?.reviews?.length || 0}</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Winner</span>
+                                    <span class="metric-value" style="color: #10b981;">${latencies.single.sheets > latencies.single.supabase ? '🔵 Supabase' : '🟢 Google Sheets'} (${Math.round(Math.abs(latencies.single.sheets - latencies.single.supabase) / Math.max(latencies.single.sheets, latencies.single.supabase) * 100)}% faster)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="result-card" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); border: 3px solid #10b981; margin-top: 20px;">
+                                <h4 style="color: #fff; font-size: 1.4rem; text-align: center;">🏆 OVERALL WINNER</h4>
+                                <div class="metric" style="border-color: #475569;">
+                                    <span class="metric-label" style="color: #e0e7ff; font-size: 1.1rem;">Total Time 🔵 Supabase</span>
+                                    <span class="metric-value" style="color: #10b981; font-size: 1.2rem; font-weight: bold;">${totalSupabase}ms</span>
+                                </div>
+                                <div class="metric" style="border-color: #475569;">
+                                    <span class="metric-label" style="color: #e0e7ff; font-size: 1.1rem;">Total Time 🟢 Google Sheets</span>
+                                    <span class="metric-value" style="color: #f59e0b; font-size: 1.2rem; font-weight: bold;">${totalSheets}ms</span>
+                                </div>
+                                <div class="metric" style="border: none; padding-top: 15px;">
+                                    <span class="metric-label" style="color: #fbbf24; font-size: 1.2rem; font-weight: bold;">Overall Winner</span>
+                                    <span class="metric-value" style="color: #10b981; font-size: 1.3rem; font-weight: bold;">${overallWinner === 'Supabase' ? '🔵' : '🟢'} ${overallWinner}</span>
+                                </div>
+                                <div class="metric" style="border: none;">
+                                    <span class="metric-label" style="color: #fbbf24; font-size: 1.1rem;">Performance Improvement</span>
+                                    <span class="metric-value" style="color: #34d399; font-size: 1.2rem; font-weight: bold;">${overallImprovement}% faster</span>
+                                </div>
+                                <div class="metric" style="border: none;">
+                                    <span class="metric-label" style="color: #fbbf24; font-size: 1.1rem;">Time Saved</span>
+                                    <span class="metric-value" style="color: #34d399; font-size: 1.2rem; font-weight: bold;">${Math.abs(totalDiff)}ms</span>
+                                </div>
+                            </div>
+                            
+                            <div style="text-align: center; margin-top: 20px;">
+                                <button onclick="window.exportTestReportDiscord(event)" style="background: linear-gradient(135deg, #5865F2, #404EED); color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
+                                    📋 Export for Discord
+                                </button>
+                                <p style="color: #94a3b8; font-size: 0.85rem; margin-top: 8px;">Copy formatted report to clipboard</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Switch back to Supabase
+                    window.BackendWrapper.switchBackend('supabase');
+                    
+                    // Store results for export
+                    window.lastTestResults = {
+                        testFilters,
+                        testMhpid,
+                        results,
+                        latencies,
+                        totalSupabase,
+                        totalSheets,
+                        totalDiff,
+                        overallWinner,
+                        overallImprovement,
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                } catch (error) {
+                    resultsDiv.innerHTML = `<p style="color: #ef4444; font-size: 1.1rem; text-align: center;">❌ Error: ${error.message}</p>`;
+                }
+            };
+
+            // Export test report for Discord
+            window.exportTestReportDiscord = function(event) {
+                if (!window.lastTestResults) {
+                    alert('⚠️ No test results available. Please run the comprehensive test first!');
+                    return;
+                }
+                
+                const r = window.lastTestResults;
+                const date = new Date(r.timestamp).toLocaleString();
+                
+                // Generate Discord markdown
+                const discordReport = `# 🚀 ADHD Psychs Backend Performance Report
+> Generated: ${date}
+
+## 📊 Test Results
+
+### Test 1: Dropdown Data
+\`\`\`
+🔵 Supabase:       ${r.latencies.dropdown.supabase}ms
+🟢 Google Sheets:  ${r.latencies.dropdown.sheets}ms
+
+Data Quality:
+  Supabase:       ${r.results.dropdown.supabase.cities?.length || 0} cities, ${r.results.dropdown.supabase.professions?.length || 0} professions, ${r.results.dropdown.supabase.modes?.length || 0} modes
+  Google Sheets:  ${r.results.dropdown.sheets.cities?.length || 0} cities, ${r.results.dropdown.sheets.professions?.length || 0} professions, ${r.results.dropdown.sheets.modes?.length || 0} modes
+
+✨ Winner: ${r.latencies.dropdown.sheets > r.latencies.dropdown.supabase ? '🔵 Supabase' : '🟢 Google Sheets'} (${Math.round(Math.abs(r.latencies.dropdown.sheets - r.latencies.dropdown.supabase) / Math.max(r.latencies.dropdown.sheets, r.latencies.dropdown.supabase) * 100)}% faster)
+\`\`\`
+
+### Test 2: Filtered Search
+\`\`\`
+Filters: ${r.testFilters.city || 'Any'} / ${r.testFilters.profession || 'Any'} / ${r.testFilters.mode || 'Any'}
+
+🔵 Supabase:       ${r.latencies.filtered.supabase}ms (${r.results.filtered.supabase?.length || 0} results)
+🟢 Google Sheets:  ${r.latencies.filtered.sheets}ms (${r.results.filtered.sheets?.length || 0} results)
+
+✨ Winner: ${r.latencies.filtered.sheets > r.latencies.filtered.supabase ? '🔵 Supabase' : '🟢 Google Sheets'} (${Math.round(Math.abs(r.latencies.filtered.sheets - r.latencies.filtered.supabase) / Math.max(r.latencies.filtered.sheets, r.latencies.filtered.supabase) * 100)}% faster)
+\`\`\`
+
+### Test 3: Single Professional
+\`\`\`
+MHP ID: ${r.testMhpid}
+
+🔵 Supabase:       ${r.latencies.single.supabase}ms
+   Name: ${r.results.single.supabase?.name || 'N/A'}
+   Reviews: ${r.results.single.supabase?.reviews?.length || 0}
+
+🟢 Google Sheets:  ${r.latencies.single.sheets}ms
+   Name: ${r.results.single.sheets?.name || 'N/A'}
+   Reviews: ${r.results.single.sheets?.reviews?.length || 0}
+
+✨ Winner: ${r.latencies.single.sheets > r.latencies.single.supabase ? '🔵 Supabase' : '🟢 Google Sheets'} (${Math.round(Math.abs(r.latencies.single.sheets - r.latencies.single.supabase) / Math.max(r.latencies.single.sheets, r.latencies.single.supabase) * 100)}% faster)
+\`\`\`
+
+## 🏆 OVERALL WINNER
+\`\`\`diff
++ ${r.overallWinner === 'Supabase' ? '🔵' : '🟢'} ${r.overallWinner.toUpperCase()}
+
+  Total Time:
+  🔵 Supabase:       ${r.totalSupabase}ms
+  🟢 Google Sheets:  ${r.totalSheets}ms
+
+  Performance:       ${r.overallImprovement}% faster
+  Time Saved:        ${Math.abs(r.totalDiff)}ms
+\`\`\`
+
+**Conclusion:** ${r.overallWinner} ${r.overallWinner === 'Supabase' ? 'outperforms' : 'is competitive with'} ${r.overallWinner === 'Supabase' ? 'Google Sheets' : 'Supabase'} with a **${r.overallImprovement}%** performance advantage across all test scenarios.`;
+                
+                // Copy to clipboard
+                navigator.clipboard.writeText(discordReport).then(() => {
+                    // Show success feedback
+                    const btn = event.target;
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '✅ Copied to Clipboard!';
+                    btn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+                    
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.style.background = 'linear-gradient(135deg, #5865F2, #404EED)';
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy:', err);
+                    alert('❌ Failed to copy to clipboard. Please try again.');
+                });
+            };
+
+            // Test connections
+            async function testConnections() {
+                try {
+                    const supabaseStart = performance.now();
+                    await window.supabaseAPI.fetchDropdownData();
+                    const latency = Math.round(performance.now() - supabaseStart);
+                    document.getElementById('supabase-connection').textContent = '✅ Connected';
+                    document.getElementById('supabase-connection').className = 'status-indicator connected';
+                    document.getElementById('supabase-latency').textContent = `Latency: ${latency}ms`;
+                } catch (error) {
+                    document.getElementById('supabase-connection').textContent = '❌ Failed';
+                    document.getElementById('supabase-connection').className = 'status-indicator error';
+                }
+                
+                try {
+                    const sheetsStart = performance.now();
+                    window.BackendWrapper.switchBackend('sheets');
+                    await window.BackendWrapper.fetchDropdownData();
+                    const latency = Math.round(performance.now() - sheetsStart);
+                    document.getElementById('sheets-connection').textContent = '✅ Connected';
+                    document.getElementById('sheets-connection').className = 'status-indicator connected';
+                    document.getElementById('sheets-latency').textContent = `Latency: ${latency}ms`;
+                } catch (error) {
+                    document.getElementById('sheets-connection').textContent = '❌ Failed';
+                    document.getElementById('sheets-connection').className = 'status-indicator error';
+                }
+                
+                window.BackendWrapper.switchBackend('supabase');
+            }
+
+            testConnections();
+        }
+
+        // Initialize Feedback Page Content
+        function initializeFeedbackPage() {
+            const feedbackContent = document.getElementById('feedback-content');
+            
+            feedbackContent.innerHTML = `
+                <style>
+                    #feedback-content {
+                        background: var(--admin-bg);
+                        color: var(--admin-text);
+                    }
+                    
+                    #feedback-content .feedback-stats {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                        gap: 1rem;
+                        margin-bottom: 2rem;
+                    }
+                    
+                    #feedback-content .stat-card {
+                        background: var(--admin-card-bg);
+                        padding: 1.5rem;
+                        border-radius: 12px;
+                        border: 2px solid var(--admin-plum);
+                    }
+                    
+                    #feedback-content .stat-card h4 {
+                        font-size: 0.875rem;
+                        color: var(--admin-text-light);
+                        margin-bottom: 0.5rem;
+                        text-transform: uppercase;
+                    }
+                    
+                    #feedback-content .stat-card p {
+                        font-size: 2rem;
+                        font-weight: 700;
+                        color: var(--admin-plum);
+                        margin: 0;
+                    }
+                    
+                    #feedback-content .feedback-filters {
+                        display: flex;
+                        gap: 1rem;
+                        margin-bottom: 2rem;
+                        padding: 1rem;
+                        background: var(--admin-card-bg);
+                        border-radius: 12px;
+                        border: 2px solid var(--admin-border);
+                        align-items: center;
+                    }
+                    
+                    #feedback-content .feedback-filters label {
+                        color: var(--admin-text-light);
+                        font-weight: 600;
+                        margin-right: 0.5rem;
+                    }
+                    
+                    #feedback-content .feedback-filters select {
+                        background: var(--admin-bg);
+                        border: 1px solid var(--admin-border);
+                        color: var(--admin-text);
+                        padding: 0.5rem 1rem;
+                        border-radius: 6px;
+                        cursor: pointer;
+                    }
+                    
+                    #feedback-content .feedback-list {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 1rem;
+                    }
+                    
+                    #feedback-content .feedback-item {
+                        background: var(--admin-card-bg);
+                        border-radius: 12px;
+                        border: 2px solid var(--admin-border);
+                        overflow: hidden;
+                    }
+                    
+                    #feedback-content .feedback-header {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-start;
+                        padding: 1rem 1.5rem 0.5rem 1.5rem;
+                    }
+                    
+                    #feedback-content .feedback-left {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 0.5rem;
+                    }
+                    
+                    #feedback-content .feedback-category {
+                        display: inline-block;
+                        padding: 0.25rem 0.75rem;
+                        border-radius: 20px;
+                        font-size: 0.75rem;
+                        font-weight: 700;
+                        color: white;
+                        text-transform: uppercase;
+                        width: fit-content;
+                    }
+                    
+                    #feedback-content .category-bug { background: #ef4444; }
+                    #feedback-content .category-review { background: #10b981; }
+                    #feedback-content .category-suggestion { background: #3b82f6; }
+                    #feedback-content .category-direct { background: #8a2be2; }
+                    
+                    #feedback-content .feedback-username {
+                        color: var(--admin-text);
+                        font-weight: 600;
+                        font-size: 0.95rem;
+                    }
+                    
+                    #feedback-content .feedback-timestamp {
+                        color: var(--admin-text-muted);
+                        font-size: 0.875rem;
+                        white-space: nowrap;
+                    }
+                    
+                    #feedback-content .feedback-message {
+                        background: var(--admin-bg);
+                        color: var(--admin-text);
+                        line-height: 1.6;
+                        padding: 1rem 1.5rem;
+                        margin: 0.5rem 1.5rem 1rem 1.5rem;
+                        border-radius: 8px;
+                        border: 1px solid var(--admin-border);
+                        min-height: 60px;
+                    }
+                </style>
+
+                <div class="feedback-stats">
+                    <div class="stat-card">
+                        <h4>Total Submissions</h4>
+                        <p id="feedback-total-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>🐛 Bugs</h4>
+                        <p id="feedback-bug-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>💬 Reviews</h4>
+                        <p id="feedback-review-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>💡 Suggestions</h4>
+                        <p id="feedback-suggestion-count">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>📨 Direct Messages</h4>
+                        <p id="feedback-direct-count">0</p>
+                    </div>
+                </div>
+
+                <div class="feedback-filters">
+                    <label for="feedback-category-filter">Filter by:</label>
+                    <select id="feedback-category-filter" onchange="window.filterFeedback()">
+                        <option value="all">All Categories</option>
+                        <option value="bug">🐛 Bugs</option>
+                        <option value="review">💬 Reviews</option>
+                        <option value="suggestion">💡 Suggestions</option>
+                        <option value="direct">📨 Direct</option>
+                    </select>
+                    
+                    <label for="feedback-sort-order" style="margin-left: 2rem;">Sort by:</label>
+                    <select id="feedback-sort-order" onchange="window.filterFeedback()">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                    </select>
+                </div>
+
+                <div class="feedback-list" id="feedback-list-content">
+                    <p style="text-align: center; color: var(--admin-text-light);">Loading feedback...</p>
+                </div>
+            `;
+
+            // Load feedback from Supabase
+            loadFeedbackData();
+        }
+
+        async function loadFeedbackData() {
+            try {
+                // Check if supabaseAPI is loaded
+                if (!window.supabaseAPI || !window.supabaseAPI.getAllFeedback) {
+                    console.error('supabaseAPI not loaded yet');
+                    document.getElementById('feedback-list-content').innerHTML = '<p style="text-align: center; color: #ef4444;">⚠️ Supabase API not loaded. Please refresh the page.</p>';
+                    return;
+                }
+                
+                // Fetch feedback from Supabase
+                const feedback = await window.supabaseAPI.getAllFeedback();
+                
+                if (!feedback || feedback.length === 0) {
+                    document.getElementById('feedback-list-content').innerHTML = '<p style="text-align: center;">No feedback submissions yet.</p>';
+                    return;
+                }
+                
+                // Store feedback globally for filtering
+                window.allFeedback = feedback;
+                
+                // Update stats
+                document.getElementById('feedback-total-count').textContent = feedback.length;
+                document.getElementById('feedback-bug-count').textContent = feedback.filter(f => f.category === 'bug').length;
+                document.getElementById('feedback-review-count').textContent = feedback.filter(f => f.category === 'review').length;
+                document.getElementById('feedback-suggestion-count').textContent = feedback.filter(f => f.category === 'suggestion').length;
+                document.getElementById('feedback-direct-count').textContent = feedback.filter(f => f.category === 'direct').length;
+                
+                // Display feedback items
+                window.filterFeedback();
+            } catch (error) {
+                console.error('Error loading feedback:', error);
+                document.getElementById('feedback-list-content').innerHTML = `<p style="color: #ef4444;">Error loading feedback: ${error.message}</p>`;
+                
+                // Log detailed error info for debugging
+                console.error('Detailed error info:', {
+                    errorName: error.name,
+                    errorMessage: error.message,
+                    errorStack: error.stack,
+                    supabaseAPIExists: !!window.supabaseAPI,
+                    getAllFeedbackExists: !!window.supabaseAPI?.getAllFeedback,
+                    supabaseAPIKeys: window.supabaseAPI ? Object.keys(window.supabaseAPI) : 'N/A'
+                });
+            }
+        }
+        
+        // Filter and display feedback
+        window.filterFeedback = function() {
+            if (!window.allFeedback || window.allFeedback.length === 0) {
+                return;
+            }
+            
+            const categoryFilter = document.getElementById('feedback-category-filter').value;
+            const sortOrder = document.getElementById('feedback-sort-order').value;
+            
+            // Filter by category
+            let filtered = window.allFeedback;
+            if (categoryFilter !== 'all') {
+                filtered = filtered.filter(item => item.category === categoryFilter);
+            }
+            
+            // Sort by date
+            const sorted = [...filtered].sort((a, b) => {
+                const dateA = new Date(a.created_at);
+                const dateB = new Date(b.created_at);
+                return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
+            });
+            
+            // Display
+            if (sorted.length === 0) {
+                document.getElementById('feedback-list-content').innerHTML = '<p style="text-align: center; color: var(--admin-text-muted);">No feedback found for this filter.</p>';
+                return;
+            }
+            
+            const listHtml = sorted.map(item => {
+                const date = new Date(item.created_at);
+                const formattedDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const formattedTime = date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+                
+                return `
+                    <div class="feedback-item">
+                        <div class="feedback-header">
+                            <div class="feedback-left">
+                                <span class="feedback-category category-${item.category}">${item.category}</span>
+                                <span class="feedback-username">${item.username || 'Anonymous'}</span>
+                            </div>
+                            <div class="feedback-timestamp">
+                                ${formattedDate} at ${formattedTime}
+                            </div>
+                        </div>
+                        <div class="feedback-message">${item.message || 'No message provided'}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('feedback-list-content').innerHTML = listHtml;
+        };
+    </script>
+</body>
+</html>
