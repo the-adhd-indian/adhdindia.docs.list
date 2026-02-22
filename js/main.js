@@ -65,9 +65,13 @@ window.addEventListener("DOMContentLoaded", async () => {
         });
     }
 
-    // Populate dropdowns on page load
+    // Populate dropdowns on page load (only if dropdown elements exist)
     const dropdownData = await fetchDropdownData();
-    populateDropdowns(dropdownData);
+    if (cityDropdown || professionDropdown || modeDropdown) {
+        populateDropdowns(dropdownData);
+    } else {
+        console.log('No filter dropdowns on this page; skipping populateDropdowns');
+    }
 
     const mainSearchBtn = document.getElementById("main-search-btn");
     if (mainSearchBtn) {
@@ -90,50 +94,57 @@ window.addEventListener("DOMContentLoaded", async () => {
         });
     }
     
-    // Handle search button click
-    searchButton.addEventListener("click", async () => {    
-        const filters = {
-            city: cityDropdown.value,
-            profession: professionDropdown.value,
-            mode: modeDropdown.value,
-        };
+    // Handle search button click (only if search UI exists)
+    if (searchButton) {
+        searchButton.addEventListener("click", async () => {
+            const filters = {
+                city: cityDropdown?.value,
+                profession: professionDropdown?.value,
+                mode: modeDropdown?.value,
+            };
 
-        if (!filters.city || !filters.profession || !filters.mode) {
-            warningText.textContent = "Please select all filters.";
-            warningText.classList.remove("hidden");
-            setTimeout(() => {
-                warningText.classList.add("hidden");
-            }, 5000); // Hide warning after 3 seconds
-            return;
-        }
+            if (!filters.city || !filters.profession || !filters.mode) {
+                if (warningText) {
+                    warningText.textContent = "Please select all filters.";
+                    warningText.classList.remove("hidden");
+                    setTimeout(() => {
+                        warningText.classList.add("hidden");
+                    }, 5000);
+                }
+                return;
+            }
 
-        if (filters.city === "Any" && filters.profession === "Any" && filters.mode === "Any") {
-            warningText.textContent = "Please select at least one filter.";
-            warningText.classList.remove("hidden");
-            setTimeout(() => {
-                warningText.classList.add("hidden");
-            }, 5000); // Hide warning after 3 seconds
-            return;
-        }
+            if (filters.city === "Any" && filters.profession === "Any" && filters.mode === "Any") {
+                if (warningText) {
+                    warningText.textContent = "Please select at least one filter.";
+                    warningText.classList.remove("hidden");
+                    setTimeout(() => {
+                        warningText.classList.add("hidden");
+                    }, 5000);
+                }
+                return;
+            }
 
-        // Hide warning if filters are valid
-        warningText.classList.add("hidden");
+            // Hide warning if filters are valid
+            if (warningText) warningText.classList.add("hidden");
 
+            // Show Loading spinner
+            if (resultsContainer) {
+                resultsContainer.innerHTML = `
+                    <div class="loading-spinner active" id="search-spinner" aria-live="polite" aria-label="Loading search results..."></div>
+                `;
+            }
 
-        // Show Loading spinner
-        resultsContainer.innerHTML = `
-            <div class="loading-spinner active" id="search-spinner" aria-live="polite" aria-label="Loading search results..."></div>
-        `;
+            // Launch confetti animation
+            if (window.launchConfetti) {
+                window.launchConfetti();
+            }
 
-        // Launch confetti animation
-        if (window.launchConfetti) {
-            window.launchConfetti();
-        }
-
-        // Fetch filtered doctors
-        const doctorsWithReviews = await fetchDoctorsData(filters);
-        displayDoctors(doctorsWithReviews);
-    });
+            // Fetch filtered doctors
+            const doctorsWithReviews = await fetchDoctorsData(filters);
+            displayDoctors(doctorsWithReviews);
+        });
+    }
 
     // Populate dropdowns
     function populateDropdowns(data) {
@@ -143,6 +154,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
 
     function populateDropdown(dropdown, items) {
+        if (!dropdown) return;
         items.forEach(item => {
             const option = document.createElement("option");
             option.value = item;

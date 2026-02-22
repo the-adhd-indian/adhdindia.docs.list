@@ -44,7 +44,7 @@
                     <i class='bx bx-gift'></i>
                     <span>What's New</span>
                 </a>
-                <a href="Webapps/index.html" class="nav-link">
+                <a href="adhd-fun/index.html" class="nav-link">
                     <i class='bx bx-grid-alt'></i>
                     <span>ADHD Fun</span>
                 </a>
@@ -87,11 +87,11 @@
                     <h1>What's New</h1>
                     <p class="subtitle">See what's changed, fixed and improved</p>
                     <div class="version-badges">
-                        <span class="version-badge">v2.9</span>
-                        <span class="env-badge env-dev">UAT</span>
+                            <span class="version-badge">v3.0</span>
+                            <span class="env-badge env-live">LIVE</span>
                         <span class="date-badge">Released: February 20, 2026 </span>
                     </div>
-                    <p class="env-note">🚧 This is what's called User Acceptance Testing, where you aggressively click everything and report emotional damange. </p>
+                        <p class="env-note">Please demolish the feedback section because this website could use a lot of work!</p>
                     <p class="funny-subtitle">
                         <span id="rotating-subtitle">Built during 23 consecutive 3 AM hyperfocus sessions</span>
                     </p>
@@ -104,42 +104,68 @@
             <div class="container">
                 <div class="updates-grid">
                     
-                    <!-- Update Card 1: Database -->
-                    <div class="update-card" data-category="performance">
+                    <!-- UAT -> LIVE (Yes, I Said It) -->
+                    <div class="update-card" data-category="release">
                         <div class="update-card-header">
-                            <div class="update-icon" style="background: var(--success-color);">
-                                <i class='bx bx-bolt'></i>
+                            <div class="update-icon" style="background: var(--accent-purple);">
+                                <i class='bx bx-shift'></i>
                             </div>
                             <div class="update-title-group">
-                                <span class="update-category-pill" style="background: var(--success-bg); color: var(--success-color);">⚡ Performance</span>
-                                <h3>Lightning-Fast Database</h3>
+                                <span class="update-category-pill" style="background: rgba(0,0,0,0.03); color: var(--accent-purple);">Release</span>
+                                <h3>UAT → LIVE (Yes, I Said It)</h3>
                             </div>
                             <button class="collapse-btn" aria-label="Expand details">
                                 <i class='bx bx-chevron-down'></i>
                             </button>
                         </div>
                         <div class="update-card-body">
-                            <p class="update-description"><strong>What Changed:</strong> Ditched Google Sheets (yes, we powered a website with Excel vibes) for Supabase. Now searches load in milliseconds instead of "go touch grass" seconds. It's giving proper database energy with PostgreSQL, indexes, and caching that would make a CS major cry tears of joy. 🚀</p>
+                            <p class="update-description"><strong>What Changed:</strong></p>
+                            <ul>
+                                <li>Burger menu now appears on every page — mobile users are no longer being politely ignored.</li>
+                                <li>ADHD Fun gained actual navigation so you can enter the chaos and also leave like a reasonable human.</li>
+                                <li>Kneady Kat is now officially thanked in the credits for shipping the delightful mini-apps instead of hoarding them.</li>
+                                <li>Feedback lives on-site now — to pitch a mini-app, go to the <a href="index.html#contact-section">Contact section</a> and post like a contributor who knows how to break things elegantly.</li>
+                            </ul>
+                            
+                        </div>
+                    </div>
+
+                    <!-- Accordion 2: Lightning Fast Database -->
+                    <div class="update-card" data-category="performance">
+                        <div class="update-card-header">
+                            <div class="update-icon" style="background: var(--success-color);">
+                                <i class='bx bx-bolt'></i>
+                            </div>
+                            <div class="update-title-group">
+                                <span class="update-category-pill" style="background: var(--success-bg); color: var(--success-color);">Performance</span>
+                                <h3>Lightning Fast Database</h3>
+                            </div>
+                            <button class="collapse-btn" aria-label="Expand details">
+                                <i class='bx bx-chevron-down'></i>
+                            </button>
+                        </div>
+                        <div class="update-card-body">
+                            <p class="update-description"><strong>What Changed:</strong> I mercilessly replaced the Google Sheets duct-tape with a proper database that actually indexes things. It executes queries with caching and indexes like a server that finally read its manual. Searches now finish so quickly you will briefly assume your browser is broken.</p>
                             <div class="update-benefit">
-                                <strong>Your Benefit:</strong>
+                                <strong>Real Benefits:</strong>
                                 <ul>
-                                    <li>Search results load in <strong>milliseconds</strong> instead of "go make coffee" seconds</li>
-                                    <li>No more rage-clicking the search button</li>
-                                    <li>Handles multiple people searching at once (revolutionary!)</li>
-                                    <li>Your browser won't have an existential crisis</li>
+                                    <li>Results load in milliseconds</li>
+                                    <li>Multiple users can search concurrently</li>
+                                    <li>Reduced time spent waiting for results</li>
                                 </ul>
+                                <p><strong>It does not:</strong> secretly send your data to NASA.</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Update Card 2: Expert Pages -->
+                    <!-- Accordion 3: Dedicated Expert Profile Pages -->
                     <div class="update-card" data-category="feature">
                         <div class="update-card-header">
                             <div class="update-icon" style="background: var(--primary-color);">
                                 <i class='bx bx-file'></i>
                             </div>
                             <div class="update-title-group">
-                                <span class="update-category-pill" style="background: var(--primary-bg); color: var(--primary-color);">🚀 New Feature</span>
+                                <span class="update-category-pill" style="background: var(--primary-bg); color: var(--primary-color);">Feature</span>
                                 <h3>Dedicated Expert Profile Pages</h3>
                             </div>
                             <button class="collapse-btn" aria-label="Expand details">
@@ -147,142 +173,83 @@
                             </button>
                         </div>
                         <div class="update-card-body">
-                            <p class="update-description"><strong>What Changed:</strong> Click an expert's name → boom, full profile page like LinkedIn but make it therapy. Each expert gets their own URL you can bookmark and trauma dump in group chats. Built entire separate pages with more animations than a Pixar movie. No more squinting at tiny cards! 🎯</p>
+                            <p class="update-description"><strong>What Changed:</strong> Each expert now has a full standalone page instead of a cramped popup pretending to be a profile. Click a name and open a shareable URL — no more referring to 'the third one down' like a scavenger hunt. Profiles are deeper, linkable, and stop hiding critical info in tiny tooltips.</p>
                             <div class="update-benefit">
-                                <strong>Your Benefit:</strong>
+                                <strong>Real Benefits:</strong>
                                 <ul>
-                                    <li>Clickable expert names - Just click and boom</li>
-                                    <li>Share specific links (no more "third one down")</li>
-                                    <li>Deep dive into EVERYTHING: fees, specialties, booking methods</li>
-                                    <li>See ALL reviews on one page</li>
-                                    <li>Know what you're getting before sliding into their DMs</li>
+                                    <li>Deep dive into details without visual chaos</li>
+                                    <li>Bookmarkable, shareable URLs</li>
+                                    <li>All reviews visible in one place</li>
                                 </ul>
+                                <p><strong>It does not:</strong> auto-play elevator music when you open the profile.</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Update Card 3: Pagination -->
+                    <!-- Accordion 4: Pagination -->
                     <div class="update-card" data-category="feature">
                         <div class="update-card-header">
                             <div class="update-icon" style="background: var(--primary-color);">
                                 <i class='bx bx-spreadsheet'></i>
                             </div>
                             <div class="update-title-group">
-                                <span class="update-category-pill" style="background: var(--primary-bg); color: var(--primary-color);">🚀 New Feature</span>
-                                <h3>Pagination (No More Infinite Scrolling)</h3>
+                                <span class="update-category-pill" style="background: var(--primary-bg); color: var(--primary-color);">Feature</span>
+                                <h3>Pagination (Civilized Browsing Has Entered the Chat)</h3>
                             </div>
                             <button class="collapse-btn" aria-label="Expand details">
                                 <i class='bx bx-chevron-down'></i>
                             </button>
                         </div>
                         <div class="update-card-body">
-                            <p class="update-description"><strong>What Changed:</strong> Results show 10 experts per page with Previous/Next buttons that actually work (revolutionary!). Page counter shows "Page 2 of 5" so you're never lost in the void wondering if you're on page 7 or page 47. Built an entire pagination system with state management, smooth scrolling to top on page change, and intelligent button disabling so you can't accidentally click Previous on page 1 and break reality. The browser no longer has a panic attack trying to render 200 expert cards simultaneously like some kind of digital hoarder.</p>
+                            <p class="update-description"><strong>What Changed:</strong> Results now appear in sensible pages with working previous/next controls and a visible page counter instead of vomiting hundreds of cards. Pagination behaves like a responsible moderator: orderly, predictable, and merciful to your browser. You can return to a specific page without performing a ritual or reloading until the cow comes home.</p>
                             <div class="update-benefit">
-                                <strong>Your Benefit:</strong>
+                                <strong>Real Benefits:</strong>
                                 <ul>
-                                    <li>Faster page loads (only 10 at a time)</li>
-                                    <li>Browser doesn't freeze with 200 cards</li>
-                                    <li>Find that expert you saw 2 minutes ago</li>
-                                    <li>Smooth scrolling back to top</li>
-                                    <li>Tell friends "check page 3" not "scroll a lot"</li>
+                                    <li>Faster load times</li>
+                                    <li>No infinite-scroll abyss</li>
+                                    <li>Return to a specific page reliably</li>
                                 </ul>
+                                <p><strong>It does not:</strong> teleport you to page 47 for character development.</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Update Card 4: Terminology -->
-                    <div class="update-card" data-category="improvement">
-                        <div class="update-card-header">
-                            <div class="update-icon" style="background: var(--accent-purple);">
-                                <i class='bx bx-message-square-edit'></i>
-                            </div>
-                            <div class="update-title-group">
-                                <span class="update-category-pill" style="background: rgba(138, 43, 226, 0.1); color: var(--accent-purple);">💎 Improvement</span>
-                                <h3>"Doctor" → "Expert" Terminology</h3>
-                            </div>
-                            <button class="collapse-btn" aria-label="Expand details">
-                                <i class='bx bx-chevron-down'></i>
-                            </button>
-                        </div>
-                        <div class="update-card-body">
-                            <p class="update-description"><strong>What Changed:</strong> Find-replaced "Doctor" → "Expert" across THE ENTIRE CODEBASE because not everyone has a med degree and 6 trillion dollars in student debt. Went through 3000+ lines at 2 AM hunting down every single mention. Therapists exist and they're valid!!! 💜</p>
-                            <div class="update-benefit">
-                                <strong>Your Benefit:</strong>
-                                <ul>
-                                    <li>More inclusive language - Therapists feel seen</li>
-                                    <li>Clearer it's not just psychiatrists</li>
-                                    <li>Reflects diverse professionals who help with ADHD</li>
-                                    <li>Less intimidating (sometimes a therapist is perfect)</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Update Card 5: Clickable Names -->
+                    <!-- Accordion 5: Fixed Expert Cards -->
                     <div class="update-card" data-category="bug">
                         <div class="update-card-header">
                             <div class="update-icon" style="background: var(--error-color);">
                                 <i class='bx bx-bug'></i>
                             </div>
                             <div class="update-title-group">
-                                <span class="update-category-pill" style="background: var(--error-bg); color: var(--error-color);">🐛 Bug Fix</span>
-                                <h3>Actually Clickable Expert Names</h3>
+                                <span class="update-category-pill" style="background: var(--error-bg); color: var(--error-color);">Bug Fix</span>
+                                <h3>Fixed the Expert Cards (They Were Unwell)</h3>
                             </div>
                             <button class="collapse-btn" aria-label="Expand details">
                                 <i class='bx bx-chevron-down'></i>
                             </button>
                         </div>
                         <div class="update-card-body">
-                            <p class="update-description"><strong>What Changed:</strong> Expert names are ACTUALLY CLICKABLE now (revolutionary concept, I know). Fixed the "More Details" button that was cosplaying as a dead fish. Turns out the code was asking for `doctor.mhpId` but getting back vibes of chaos and undefined. Added hover states, cursor changes, and made TWO click targets because redundancy = love. 💙</p>
+                            <p class="update-description"><strong>What Changed:</strong> Reviews and overlays were exorcised so they no longer trap you in a modal purgatory. The 'Show All Reviews' flow now returns content on click instead of triggering a meltdown. Buttons behave like UI elements again and clicking things produces useful outcomes.</p>
                             <div class="update-benefit">
-                                <strong>Your Benefit:</strong>
+                                <strong>Real Benefits:</strong>
                                 <ul>
-                                    <li>Actually navigate without existential crises</li>
-                                    <li>Two ways to click (name OR button) - generous!</li>
-                                    <li>Visual feedback on hover (cursor changes)</li>
-                                    <li>No more clicking 47 times wondering if internet died</li>
+                                    <li>Buttons behave predictably</li>
+                                    <li>Reviews display correctly</li>
+                                    <li>No accidental UI hostage situations</li>
                                 </ul>
+                                <p><strong>It does not:</strong> initiate a boss battle when you click "Show All."</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Update Card 6: Enhanced Details -->
-                    <div class="update-card" data-category="improvement">
-                        <div class="update-card-header">
-                            <div class="update-icon" style="background: var(--accent-purple);">
-                                <i class='bx bx-detail'></i>
-                            </div>
-                            <div class="update-title-group">
-                                <span class="update-category-pill" style="background: rgba(138, 43, 226, 0.1); color: var(--accent-purple);">💎 Improvement</span>
-                                <h3>Enhanced Expert Details (30+ Fields!)</h3>
-                            </div>
-                            <button class="collapse-btn" aria-label="Expand details">
-                                <i class='bx bx-chevron-down'></i>
-                            </button>
-                        </div>
-                        <div class="update-card-body">
-                            <p class="update-description"><strong>What Changed:</strong> Expanded from 15 to 30+ data fields. Added address, WhatsApp, website, diagnosis fees, consultation notes, booking methods, ADHD-specific intel.</p>
-                            <div class="update-benefit">
-                                <strong>Your Benefit:</strong>
-                                <ul>
-                                    <li>WAY more info before committing</li>
-                                    <li>ADHD specifics: diagnosis type, stimulant prescriptions</li>
-                                    <li>Know exact fees (no financial surprises)</li>
-                                    <li>Multiple contact methods: phone, email, WhatsApp</li>
-                                    <li>Colorful tags easier for ADHD brains to scan</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Update Card 7: Mobile -->
+                    <!-- Accordion 6: Better Mobile Experience -->
                     <div class="update-card" data-category="improvement">
                         <div class="update-card-header">
                             <div class="update-icon" style="background: var(--accent-purple);">
                                 <i class='bx bx-mobile'></i>
                             </div>
                             <div class="update-title-group">
-                                <span class="update-category-pill" style="background: rgba(138, 43, 226, 0.1); color: var(--accent-purple);">💎 Improvement</span>
+                                <span class="update-category-pill" style="background: rgba(138, 43, 226, 0.1); color: var(--accent-purple);">Improvement</span>
                                 <h3>Better Mobile Experience</h3>
                             </div>
                             <button class="collapse-btn" aria-label="Expand details">
@@ -290,49 +257,46 @@
                             </button>
                         </div>
                         <div class="update-card-body">
-                            <p class="update-description"><strong>What Changed:</strong> Fixed mobile menu that stayed open like an overeager puppy. Pagination stacks vertically. Cards resize properly.</p>
+                            <p class="update-description"><strong>What Changed:</strong> Mobile UX was tightened: the menu closes, layouts stack, and touch targets are sized for real thumbs. The site now treats small screens with basic human decency instead of expecting pin-point accuracy. Navigation and scrolling no longer require thumb-level parkour.</p>
                             <div class="update-benefit">
-                                <strong>Your Benefit:</strong>
+                                <strong>Real Benefits:</strong>
                                 <ul>
-                                    <li>Actually usable on phone without rage</li>
-                                    <li>Menu closes when you tap a link</li>
-                                    <li>Buttons tap-able with human-sized fingers</li>
-                                    <li>Text readable without zooming like ancient scrolls</li>
-                                    <li>Scrolling doesn't feel like wrestling alligators</li>
+                                    <li>Usable on phones without rage</li>
+                                    <li>No accidental misclick gymnastics</li>
+                                    <li>Stable, intentional scrolling</li>
                                 </ul>
+                                <p><strong>It does not:</strong> require you to rotate your phone three times to unlock hidden content.</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Update Card 8: Visual Polish -->
-                    <div class="update-card" data-category="improvement">
+                    <!-- Accordion 7: Feedback Mechanism -->
+                    <div class="update-card" data-category="feature">
                         <div class="update-card-header">
-                            <div class="update-icon" style="background: var(--accent-purple);">
-                                <i class='bx bx-palette'></i>
+                            <div class="update-icon" style="background: var(--primary-color);">
+                                <i class='bx bx-chat'></i>
                             </div>
                             <div class="update-title-group">
-                                <span class="update-category-pill" style="background: rgba(138, 43, 226, 0.1); color: var(--accent-purple);">💎 Improvement</span>
-                                <h3>Visual Polish & Pretty Colors</h3>
+                                <span class="update-category-pill" style="background: var(--primary-bg); color: var(--primary-color);">Feature</span>
+                                <h3>Feedback Mechanism (Direct Line to Impulse)</h3>
                             </div>
                             <button class="collapse-btn" aria-label="Expand details">
                                 <i class='bx bx-chevron-down'></i>
                             </button>
                         </div>
                         <div class="update-card-body">
-                            <p class="update-description"><strong>What Changed:</strong> Consultation mode pills with colors. Star ratings. Better spacing. Loading states that look intentional not broken.</p>
+                            <p class="update-description"><strong>What Changed:</strong> Feedback is now a first-class feature — submit here and it reaches the team without a platform scavenger hunt. Think of it as modmail that actually delivers and doesn't ghost you for days. Bug reports now feel like sending a message, not launching an archaeological expedition through old forums.</p>
                             <div class="update-benefit">
-                                <strong>Your Benefit:</strong>
+                                <strong>Real Benefits:</strong>
                                 <ul>
-                                    <li>Easier to scan when your brain is at lightspeed</li>
-                                    <li>Online vs Offline stands out visually (green vs blue)</li>
-                                    <li>Star ratings visible at a glance</li>
-                                    <li>Page doesn't look like it's having a breakdown</li>
+                                    <li>Direct communication to the team</li>
+                                    <li>No more platform scavenger hunts</li>
+                                    <li>Easier bug reporting</li>
                                 </ul>
+                                <p><strong>It does not:</strong> auto-subscribe you to a motivational newsletter.</p>
                             </div>
                         </div>
                     </div>
-
-
 
                 </div>
             </div>
@@ -399,7 +363,7 @@
                                     <input type="radio" id="suggestion" name="category" value="suggestion">
                                     <label for="suggestion" class="pill-option">
                                         <span class="pill-emoji">💡</span>
-                                        <span class="pill-text">Suggestion</span>
+                                        <span class="pill-text">Idea / Suggestion</span>
                                     </label>
                                     
                                     <input type="radio" id="direct" name="category" value="direct">
@@ -464,13 +428,13 @@
                             <i class='bx bx-cloud'></i>
                         </a>
                     </div>
-                    <p class="copyright">&copy; 2025, ADHD Friendly Docs List Version 3, Website Version 3.</p>
+                    <p class="copyright">&copy; 2026 ADHD Friendly Docs List Version 3.</p>
                 </div>
                 
                 <div class="footer-column">
-                    <h3 class="disclaimer-title">About Our Directory</h3>
+                    <h3 class="disclaimer-title">About My Directory</h3>
                     <p class="disclaimer">
-                        <strong>Disclaimer:</strong> All professionals have been added directly by the community members based on their personal experiences. We cannot guarantee specific outcomes. Only use this as a starting point to look for best professionals for you.
+                        <strong>Disclaimer:</strong> All professionals have been added directly by community members based on their personal experiences. I cannot guarantee specific outcomes. Only use this as a starting point to look for professionals who might be a good fit for you.
                     </p>
                 </div>
                 
@@ -479,7 +443,7 @@
                     <nav class="footer-nav">
                         <a href="index.html#search-section" class="footer-nav-link">Find Experts</a>
                         <a href="updates.html" class="footer-nav-link">What's New</a>
-                        <a href="Webapps/index.html" class="footer-nav-link">ADHD Fun</a>
+                        <a href="adhd-fun/index.html" class="footer-nav-link">ADHD Fun</a>
                         <a href="index.html#community-section" class="footer-nav-link">Community</a>
                         <a href="index.html#contact-section" class="footer-nav-link">Contact</a>
                     </nav>
@@ -492,6 +456,8 @@
     <script src="./backend/config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./backend/supabase-browser.js"></script>
+    <script src="./backend/backend-wrapper.js"></script>
+    <script type="module" src="./js/main.js"></script>
     <script type="module" src="./js/accessibility.js"></script>
     <script type="module" src="./js/animations.js"></script>
     <script>
@@ -516,7 +482,7 @@
         const subtitles = [
             "Built during 23 consecutive 3 AM hyperfocus sessions",
             "Powered by caffeine, chaos, and unrealistic expectations",
-            "Made when we should've been sleeping like normal humans",
+            "Made when I should've been sleeping like normal humans",
             "Fueled by 847 cups of coffee and pure stubbornness",
             "Created in the void between 'one more fix' and sunrise",
             "Stack Overflow's most dedicated customer since 2023"

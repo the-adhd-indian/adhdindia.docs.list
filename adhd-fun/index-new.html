@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ADHD-friendly productivity tools and games - DopaMenu, Backlog Buster, Earn Your Rest, and more!">
+    <title>ADHD Fun | ADHD Friendly Psychs</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Lexend:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/opendyslexic">
+    
+    <!-- Icons -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="../assets/css/styles.css">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="../assets/logo/adhd-logo-static.png" type="image/gif">
+</head>
+
+<body data-theme="light" data-font="standard" data-sound="off">
+
+    <!-- ======= HEADER ======= -->
+    <header class="sticky-header">
+        <div class="container">
+            <a href="../index.html#hero" class="logo" aria-label="ADHD Friendly Psychs Home">
+                <div class="spinner-container">
+                    <img src="../assets/logo/adhd-logo.gif" alt="" class="spinner-logo" aria-hidden="true">
+                </div>
+                <span>ADHD Friendly Psychs</span>
+            </a>
+            
+            <nav class="main-nav">
+                <a href="../index.html#search-section" class="nav-link">
+                    <i class='bx bx-search'></i>
+                    <span>Find Experts</span>
+                </a>
+                <a href="../updates.html" class="nav-link">
+                    <i class='bx bx-gift'></i>
+                    <span>What's New</span>
+                </a>
+                <a href="index.html" class="nav-link active">
+                    <i class='bx bx-grid-alt'></i>
+                    <span>ADHD Fun</span>
+                </a>
+                <a href="../index.html#community-section" class="nav-link">
+                    <i class='bx bx-group'></i>
+                    <span>Community</span>
+                </a>
+                <a href="../index.html#contact-section" class="nav-link">
+                    <i class='bx bx-envelope'></i>
+                    <span>Contact</span>
+                </a>
+            </nav>
+            
+            <div class="controls">
+                <button class="icon-btn" id="theme-toggle" aria-label="Toggle dark mode">
+                    <i class='bx bx-moon'></i>
+                </button>
+                <button class="icon-btn" id="sound-toggle" aria-label="Toggle sound effects">
+                    <i class='bx bx-volume-mute'></i>
+                </button>
+                <button class="icon-btn" id="font-toggle" aria-label="Toggle dyslexic font">
+                    <i class='bx bx-font'></i>
+                </button>
+            </div>
+            
+            <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle mobile menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ======= MAIN CONTENT ======= -->
+    <main class="webapps-page">
+        <!-- Account Button -->
+        <div class="account-panel" id="accountPanel">
+            <div class="auth-container" id="authContainer">
+                <button id="login-button">Login / Signup</button>
+                <noscript>Your browser does not support JavaScript, or it is disabled. Login functionality will not work.</noscript>
+            </div>
+        </div>
+
+        <!-- Modal for Login / Signup --> 
+        <div id="auth-modal" class="modal hidden">
+            <div class="modal-content">
+                <h2 id="modal-heading">Signup</h2>
+                <div id="error-message" class="error-message hidden">Wrong email or password.</div>
+                <input type="email" id="email-field" placeholder="Enter your email" />
+                <input type="password" id="password-field" placeholder="Enter your password" />
+                <button id="auth-action-button">Signup Now</button>
+                <p>
+                    <span id="toggle-auth-mode">Login instead</span>
+                </p>
+                <hr />
+                <button id="google-login-button">Login / Signup with Google</button>
+                <button id="close-modal-button">Close</button>
+            </div>
+        </div>
+
+        <!-- Content Container -->
+        <div class="container">
+            <!-- Header -->
+            <h1>✨ My Productivity Tools</h1>
+            <p class="subtitle">Welcome! Choose your tool below to get started.</p>
+
+            <!-- App Grid -->
+            <div class="app-grid">
+                <!-- App - Dopamenu -->
+                <div class="app-card">
+                    <h2>🧠 Dopamenu</h2>
+                    <p>12-Hour Recharge Menu – No-pressure self-care choices.</p>
+                    <a href="apps/DopaMenu.Html" target="_blank">Open App</a>
+                </div>
+                <!-- App - Backlog Buster -->
+                <div class="app-card">
+                    <h2>📋 Backlog Buster</h2>
+                    <p>Break your task backlog into time-boxed challenges with leaderboard.</p>
+                    <a href="apps/BacklogBuster2.0v4.html" target="_blank">Open App</a>
+                </div>
+                <!-- App - Earn Your Rest -->
+                <div class="app-card">
+                    <h2>🍅 Earn Your Rest</h2>
+                    <p>Grid-style Pomodoro + Rest Tracker + Device-Free time bonuses.</p>
+                    <a href="apps/EarnRestv3.html" target="_blank">Open App</a>
+                </div>
+                <!-- App - Asteroid Defender -->
+                <div class="app-card">
+                    <h2>🪐 Asteroid Defender</h2>
+                    <p>Gamified asteroid-blasting task completion with timer and lives.</p>
+                    <a href="apps/asteroid/index.html" target="_blank">Open App</a>
+                </div>
+                <!-- App - Work-Life Balance -->
+                <div class="app-card">
+                    <h2>⚖️ Work-Life Balance</h2>
+                    <p>Balance work and rest with gamified streaks and dynamic theme toggling.</p>
+                    <a href="apps/workLifeBalance/MilestonesV4/index.html" target="_blank">Open App</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ======= FOOTER ======= -->
+    <footer>
+        <div class="container footer">
+            <div class="footer-columns">
+                <div class="footer-column">
+                    <p class="footer-tagline">
+                        Made with 💜 and occasional hyperfocus by <a href="../index.html#contact-section" class="creator-link">Impulse</a>
+                    </p>
+                    <div class="social-links footer-socials" aria-label="Social media links">
+                        <a href="https://discord.com/users/528582854142328858/" class="social-link" aria-label="Discord">
+                            <i class='bx bxl-discord-alt'></i>
+                        </a>
+                        <a href="https://www.reddit.com/user/ImpulsehasADHD/" class="social-link" aria-label="Reddit">
+                            <i class='bx bxl-reddit'></i>
+                        </a>
+                        <a href="https://x.com/ImpulseHasADHD" class="social-link" aria-label="Twitter">
+                            <i class='bx bxl-twitter'></i>
+                        </a>
+                        <a href="https://bsky.app/profile/impulse-adhd.bsky.social" class="social-link" aria-label="Bluesky">
+                            <i class='bx bx-cloud'></i>
+                        </a>
+                    </div>
+                    <p class="copyright">&copy; 2026 ADHD Friendly Docs List Version 3.</p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="disclaimer-title">About Our Directory</h3>
+                    <p class="disclaimer">
+                        <strong>Disclaimer:</strong> All professionals have been added directly by the community members based on their personal experiences. We cannot guarantee specific outcomes. Only use this as a starting point to look for best professionals for you.
+                    </p>
+                </div>
+                
+                <div class="footer-column">
+                    <h3 class="footer-nav-title">Quick Links</h3>
+                    <nav class="footer-nav">
+                        <a href="../index.html#search-section" class="footer-nav-link">Find Experts</a>
+                        <a href="../updates.html" class="footer-nav-link">What's New</a>
+                        <a href="index.html" class="footer-nav-link">ADHD Fun</a>
+                        <a href="../index.html#community-section" class="footer-nav-link">Community</a>
+                        <a href="../index.html#contact-section" class="footer-nav-link">Contact</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </footer>
+  
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js"></script>
+    <script type="module" src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js"></script>
+    <script type="module" src="firebase-init.js"></script>
+    <script type="module" src="main.js"></script>
+    <script type="module" src="../js/accessibility.js"></script>
+</body>
+</html>

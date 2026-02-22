@@ -415,6 +415,7 @@
         }
     </style>
     <script src="../backend/config.js"></script>
+    <script src="../backend/local-config.js"></script>
 </head>
 
 <body data-theme="light" data-font="standard" data-sound="off">
@@ -794,18 +795,18 @@
             });
         }
 
-        // Load Supabase and backend scripts
-        Promise.all([
-            loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'),
-            loadScript('../backend/supabase-browser.js'),
-            loadScript('../backend/backend-wrapper.js')
-        ]).then(() => {
-            console.log('✅ All backend scripts loaded');
-            initializeTestingPage();
-            initializeFeedbackPage();
-        }).catch(error => {
-            console.error('❌ Failed to load scripts:', error);
-        });
+        // Load Supabase and backend scripts SEQUENTIALLY
+        loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+            .then(() => loadScript('../backend/supabase-browser.js'))
+            .then(() => loadScript('../backend/backend-wrapper.js'))
+            .then(() => {
+                console.log('✅ All backend scripts loaded');
+                initializeTestingPage();
+                initializeFeedbackPage();
+            })
+            .catch(error => {
+                console.error('❌ Failed to load scripts:', error);
+            });
 
         // Initialize Testing Page Content
         function initializeTestingPage() {
