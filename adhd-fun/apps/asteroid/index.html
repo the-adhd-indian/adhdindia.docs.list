@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asteroid Defender</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="parallax.css">
+
+</head>
+<body>
+<div id='stars'></div>
+<div id='stars2'></div>
+<div id='stars3'></div>
+    <audio id="backgroundMusic" src="audio/background.mp3" loop></audio>
+
+    <div id="game-container">
+        <div id="earth">
+            <div id="timer">00:00:00</div>
+        </div>
+    </div>
+
+    <div id="stats">
+        <button id="mute-button">Mute/Unmute</button><br><br>
+        <div>Lives: <span id="lives">3</span></div>
+        <div>Destroyed: <span id="destroyed">0</span></div><br>
+        <input type="text" id="new-task" placeholder="Enter new task">
+    </div>
+    
+    <div id="controls">
+        <input type="number" id="timeInput" placeholder="Enter time (minutes)">
+        <input type="number" id="asteroidInput" placeholder="Number of asteroids">
+        <div id="nameInputs"></div>
+        <button id="startButton">Start Game</button>
+    </div>
+
+<!--     <div id="game-hud">
+        <input type="text" id="new-task" placeholder="Enter new task">
+    </div> -->
+
+    <script src="script.js"></script>
+</body>
+</html>
