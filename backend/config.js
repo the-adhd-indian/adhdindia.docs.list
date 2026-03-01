@@ -32,11 +32,11 @@ const CONFIG = {
     TESTING_AUTH_KEY: 'test_authenticated'
 };
 
-// Validation - Check if config is loaded
-if (!CONFIG.SUPABASE.PUBLISHABLE_KEY) {
-    console.error('⚠️ Configuration error: Missing required credentials');
-    throw new Error('It\'s running in the wrong environment - contact admin.');
-}
+// // Validation - Check if config is loaded
+// if (!CONFIG.SUPABASE.PUBLISHABLE_KEY || !CONFIG.ADMIN_PASSWORD) {
+//     console.error('⚠️ Configuration error: Missing required credentials');
+//     throw new Error('It\'s running in the wrong environment - contact admin.');
+// }
 
 // Make available globally
 window.CONFIG = CONFIG;
