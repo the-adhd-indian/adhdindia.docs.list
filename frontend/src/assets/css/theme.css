@@ -1,0 +1,420 @@
+/* ================================================================
+   ADHD FRIENDLY PSYCHS - CENTRALIZED THEME SYSTEM
+   ================================================================
+   
+   This file contains ALL design tokens (colors, fonts, spacing, etc.)
+   used throughout the application. Change values here to update the
+   entire design system.
+   
+   SECTIONS:
+   1. Color Palette (Light & Dark modes)
+   2. Typography (Fonts, sizes, weights)
+   3. Spacing & Layout
+   4. Border Radius & Shadows
+   5. Transitions & Animations
+   6. Z-Index Layers
+   7. Breakpoints
+   
+   ELEMENTS STYLED IN THIS THEME:
+   - Backgrounds (page, cards, surfaces)
+   - Text (headings, body, links)
+   - Buttons (primary, secondary, icon, pill)
+   - Inputs (text, select, textarea)
+   - Cards (doctor cards, review cards)
+   - Header (navigation, logo, controls)
+   - Footer
+   - Modals (add psych, add review)
+   - Toasts/Notifications
+   - Loading spinners
+   - Hero section
+   - Search filters
+   - Pagination
+================================================================ */
+
+/* ================================================================
+   1. COLOR PALETTE
+   ================================================================ */
+
+:root {
+  /* === LIGHT MODE (Default) === */
+  
+  /* Background Colors */
+  --bg-primary: #f8f9fc;           /* Main page background - soft white */
+  --bg-surface: #ffffff;           /* Cards, modals - pure white */
+  --bg-surface-alt: #f0f4fa;       /* Secondary surfaces - light gray-blue */
+  --bg-elevated: #ffffff;          /* Elevated elements (dropdowns, popups) */
+  
+  /* Text Colors */
+  --text-primary: #1c1c28;         /* Main text - near black */
+  --text-secondary: #42425a;       /* Secondary text - gray */
+  --text-tertiary: #6e6e8a;        /* Tertiary text - light gray */
+  --text-on-primary: #ffffff;      /* White text on colored backgrounds */
+  --text-on-secondary: #ffffff;    /* White text on secondary color */
+  --text-link: #5e35b1;            /* Link color */
+  --text-link-hover: #673ab7;      /* Link hover color */
+  
+  /* Brand Colors - Primary (Purple) */
+  --primary: #5e35b1;              /* Main brand color */
+  --primary-light: #7e57c2;        /* Lighter variant */
+  --primary-dark: #4527a0;         /* Darker variant */
+  --primary-hover: #673ab7;        /* Hover state */
+  --primary-bg-light: #f3f0ff;     /* Very light purple background */
+  
+  /* Brand Colors - Secondary (Orange/Accent) */
+  --secondary: #ff7a33;            /* Accent color */
+  --secondary-light: #ff9454;      /* Lighter variant */
+  --secondary-dark: #e05f1a;       /* Darker variant */
+  --secondary-hover: #ff8c49;      /* Hover state */
+  --secondary-bg-light: #fff5f0;   /* Very light orange background */
+  
+  /* Semantic Colors */
+  --success: #22c55e;              /* Green - success states */
+  --success-bg: #f0fdf4;           /* Light green background */
+  --error: #ef4444;                /* Red - error states */
+  --error-bg: #fef2f2;             /* Light red background */
+  --warning: #f59e0b;              /* Orange - warning states */
+  --warning-bg: #fffbeb;           /* Light yellow background */
+  --info: #3b82f6;                 /* Blue - info states */
+  --info-bg: #eff6ff;              /* Light blue background */
+  
+  /* Status Colors */
+  --status-online: #22c55e;        /* Green - online/available */
+  --status-offline: #3b82f6;       /* Blue - offline/unavailable */
+  --status-busy: #f59e0b;          /* Orange - busy */
+  
+  /* Border & Dividers */
+  --border-light: #e5e7eb;         /* Light borders */
+  --border-medium: #d1d5db;        /* Medium borders */
+  --border-dark: #9ca3af;          /* Dark borders */
+  --divider: #e5e7eb;              /* Divider lines */
+  
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.15);
+  --shadow-2xl: 0 12px 32px rgba(0, 0, 0, 0.18);
+  
+  /* Overlays */
+  --overlay-light: rgba(0, 0, 0, 0.3);
+  --overlay-medium: rgba(0, 0, 0, 0.5);
+  --overlay-dark: rgba(0, 0, 0, 0.7);
+}
+
+/* === DARK MODE === */
+[data-theme="dark"] {
+  /* Background Colors */
+  --bg-primary: #121220;           /* Dark blue-black */
+  --bg-surface: #1a1a2e;           /* Card background */
+  --bg-surface-alt: #24243c;       /* Secondary surface */
+  --bg-elevated: #202036;          /* Elevated elements */
+  
+  /* Text Colors */
+  --text-primary: #e0e0f0;         /* Light text */
+  --text-secondary: #b8b8d0;       /* Secondary text */
+  --text-tertiary: #9090a8;        /* Tertiary text */
+  --text-on-primary: #ffffff;      /* Same - white on colors */
+  --text-on-secondary: #ffffff;    /* Same - white on colors */
+  --text-link: #8a7aff;            /* Lighter purple for dark bg */
+  --text-link-hover: #9d8fff;      /* Even lighter on hover */
+  
+  /* Brand Colors - Adjusted for Dark Mode */
+  --primary: #7a65e3;              /* Lighter purple */
+  --primary-light: #9d8fff;        /* Much lighter */
+  --primary-dark: #5e4bc5;         /* Darker variant */
+  --primary-hover: #8a7aff;        /* Hover state */
+  --primary-bg-light: #2e2d54;     /* Dark purple background */
+  
+  --secondary: #ff8c45;            /* Brighter orange */
+  --secondary-light: #ffa366;      /* Lighter */
+  --secondary-dark: #e06b2d;       /* Darker */
+  --secondary-hover: #ff9a5e;      /* Hover state */
+  --secondary-bg-light: #45332a;   /* Dark orange background */
+  
+  /* Semantic Colors - Slightly adjusted */
+  --success: #34d374;              /* Brighter green */
+  --success-bg: #1a3a25;           /* Dark green background */
+  --error: #ff5c5c;                /* Brighter red */
+  --error-bg: #3a1a1a;             /* Dark red background */
+  --warning: #ffb02e;              /* Brighter orange */
+  --warning-bg: #3a2e1a;           /* Dark yellow background */
+  --info: #5c9fff;                 /* Brighter blue */
+  --info-bg: #1a2a3a;              /* Dark blue background */
+  
+  /* Border & Dividers */
+  --border-light: #32324e;         /* Lighter borders for dark mode */
+  --border-medium: #42425a;        /* Medium borders */
+  --border-dark: #52526a;          /* Darker borders */
+  --divider: #32324e;              /* Divider lines */
+  
+  /* Shadows - Stronger for dark mode */
+  --shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 3px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 5px 15px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-2xl: 0 15px 40px rgba(0, 0, 0, 0.6);
+  
+  /* Overlays */
+  --overlay-light: rgba(0, 0, 0, 0.5);
+  --overlay-medium: rgba(0, 0, 0, 0.7);
+  --overlay-dark: rgba(0, 0, 0, 0.85);
+}
+
+/* ================================================================
+   2. TYPOGRAPHY
+   ================================================================ */
+
+:root {
+   /* Font Families */
+   --font-dyslexic: 'OpenDyslexic', 'Comic Sans MS', 'Arial', sans-serif;
+   --font-primary: 'Nunito', system-ui, -apple-system, sans-serif;
+   --font-secondary: 'Lexend', system-ui, -apple-system, sans-serif;
+   --font-mono: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+  
+  /* Font Sizes */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px - Base size */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 1.875rem;  /* 30px */
+  --text-4xl: 2.25rem;   /* 36px */
+  --text-5xl: 3rem;      /* 48px */
+  --text-6xl: 3.75rem;   /* 60px */
+  
+  /* Font Weights */
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  
+  /* Line Heights */
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2;
+  
+  /* Letter Spacing */
+  --tracking-tighter: -0.05em;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+  
+   /* Spacing scale (small increments used by components) */
+   --space-1: 0.25rem;   /* 4px */
+   --space-2: 0.5rem;    /* 8px */
+   --space-3: 0.75rem;   /* 12px */
+   --space-4: 1rem;      /* 16px */
+   --space-5: 1.25rem;   /* 20px */
+}
+
+/* Dyslexic Font Mode - Applied to text elements only */
+[data-font="dyslexic"] {
+  font-family: var(--font-dyslexic);
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+
+body,
+h1,h2,h3,h4,h5,h6,
+p,
+span:not([class*="bx"]),
+a,
+button,
+input,
+textarea,
+select,
+label {
+   font-family: var(--font-primary);
+}
+
+/* Dyslexic mode: change font family and apply mild spacing without large layout impact */
+[data-font="dyslexic"] {
+   font-family: var(--font-dyslexic);
+   letter-spacing: 0.01em;
+   word-spacing: 0.04em;
+}
+
+/* Strong global override: when dyslexic mode is enabled on <body>, force all elements to use the dyslexic font
+   This is intentionally high-specificity to override component rules that set font-family on individual elements. */
+[data-font="dyslexic"] {
+   font-family: var(--font-dyslexic) !important;
+}
+
+/* Don't force icon fonts or SVGs to use the dyslexic family - exclude common icon selectors */
+[data-font="dyslexic"] *:not(i):not([class*="bx"]):not([class*="fa"]):not([class*="icon"]):not(svg):not(img):not(.spinner-logo) {
+   font-family: var(--font-dyslexic) !important;
+}
+
+/* Ensure commonly used icon classes keep their icon font (Boxicons/FontAwesome) */
+.bx, [class*="bx-"] {
+   font-family: 'boxicons' !important;
+}
+[class*="fa-"] , .fa {
+   font-family: 'Font Awesome 5 Free', 'Font Awesome 6 Free' !important;
+}
+
+:root {
+   --space-6: 1.5rem;      /* 24px */
+  --space-8: 2rem;        /* 32px */
+  --space-10: 2.5rem;     /* 40px */
+  --space-12: 3rem;       /* 48px */
+  --space-16: 4rem;       /* 64px */
+  --space-20: 5rem;       /* 80px */
+  --space-24: 6rem;       /* 96px */
+  --space-32: 8rem;       /* 128px */
+  
+  /* Layout Widths */
+  --container-xs: 420px;
+  --container-sm: 640px;
+  --container-md: 768px;
+  --container-lg: 1024px;
+  --container-xl: 1200px;
+  --container-2xl: 1400px;
+  
+  /* Default container */
+  --container-max: 1600px;
+  --container-padding: var(--space-6);
+  /* Header side min widths - used to reserve left/right space before nav
+     These let the center nav grow and wrap without forcing overflow */
+  --logo-min: 72px;
+  --controls-min: 100px;
+  
+  /* Component Sizes */
+  --header-height: 70px;
+  --footer-height: auto;
+  --sidebar-width: 280px;
+  --card-min-height: 200px;
+}
+
+/* ================================================================
+   4. BORDER RADIUS & SHADOWS
+   ================================================================ */
+
+:root {
+  /* Border Radius (Sharper, modern corners) */
+  --radius-none: 0;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-full: 9999px;
+  
+  /* Border Widths */
+  --border-width: 1px;
+  --border-width-thick: 2px;
+  --border-width-thicker: 4px;
+}
+
+/* ================================================================
+   5. TRANSITIONS & ANIMATIONS
+   ================================================================ */
+
+:root {
+  /* Transition Durations */
+  --duration-instant: 75ms;
+  --duration-fast: 150ms;
+   --duration-normal: 400ms;
+   --duration-fast: 250ms;
+   --duration-slow: 600ms;
+   --duration-slower: 800ms;
+  
+  /* Transition Curves */
+  --ease-linear: linear;
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-elastic: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  
+  /* Combined Transitions (Most commonly used) */
+  --transition-fast: var(--duration-fast) var(--ease-out);
+  --transition-normal: var(--duration-normal) var(--ease-out);
+  --transition-slow: var(--duration-slow) var(--ease-out);
+  --transition-bounce: var(--duration-slow) var(--ease-bounce);
+  --transition-all: all var(--duration-normal) var(--ease-out);
+}
+
+/* ================================================================
+   6. Z-INDEX LAYERS (Organized by elevation)
+   ================================================================ */
+
+:root {
+  --z-below: -1;          /* Behind other content */
+  --z-base: 0;            /* Base layer */
+  --z-above: 1;           /* Above base */
+  --z-elevated: 10;       /* Elevated content */
+  --z-header: 50;         /* Sticky header */
+  --z-dropdown: 100;      /* Dropdowns, tooltips */
+  --z-modal: 1000;        /* Modals, dialogs */
+  --z-popover: 1500;      /* Popovers above modals */
+  --z-toast: 2000;        /* Notifications/toasts */
+  --z-tooltip: 3000;      /* Tooltips (highest) */
+}
+
+/* ================================================================
+   7. BREAKPOINTS (Mobile-first approach)
+   ================================================================ */
+
+:root {
+  --breakpoint-sm: 640px;   /* Small devices */
+  --breakpoint-md: 768px;   /* Tablets */
+  --breakpoint-lg: 1024px;  /* Laptops */
+  --breakpoint-xl: 1280px;  /* Desktops */
+  --breakpoint-2xl: 1536px; /* Large desktops */
+}
+
+/* ================================================================
+   USAGE EXAMPLES & DOCUMENTATION
+   ================================================================
+   
+   === HOW TO USE THIS THEME ===
+   
+   1. COLORS:
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      border-color: var(--border-light);
+   
+   2. TYPOGRAPHY:
+      font-size: var(--text-lg);
+      font-weight: var(--weight-semibold);
+      line-height: var(--leading-relaxed);
+   
+   3. SPACING:
+      padding: var(--space-4) var(--space-6);
+      margin-bottom: var(--space-8);
+      gap: var(--space-2);
+   
+   4. BORDERS & RADIUS:
+      border: var(--border-width) solid var(--border-light);
+      border-radius: var(--radius-md);
+   
+   5. TRANSITIONS:
+      transition: background-color var(--transition-fast);
+      transition: all var(--transition-bounce);
+   
+   6. SHADOWS:
+      box-shadow: var(--shadow-md);
+   
+   7. Z-INDEX:
+      z-index: var(--z-modal);
+   
+   === THEME SWITCHING ===
+   
+   Toggle dark mode by changing [data-theme="dark"] on <body>:
+      document.body.setAttribute('data-theme', 'dark');
+   
+   Toggle dyslexic font by changing [data-font="dyslexic"] on <body>:
+      document.body.setAttribute('data-font', 'dyslexic');
+   
+================================================================ */

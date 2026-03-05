@@ -1,0 +1,771 @@
+/* ================================================================
+   COMPONENT STYLES
+   ================================================================
+   
+   Component-specific styles for Header, Footer, Buttons, Cards, etc.
+   Uses theme variables from theme.css
+================================================================ */
+
+/* ================================================================
+   HEADER & NAVIGATION
+   ================================================================ */
+
+/* Stability fixes: ensure root fills viewport, clamp off-canvas positioned elements,
+   and provide sane defaults for header interactive elements. */
+html, body, #root {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Prevent absolutely/fixed elements from overflowing the viewport horizontally */
+*[style*="position:fixed"], *[style*="position:absolute"], .fixed, .absolute {
+  max-width: 100vw !important;
+  box-sizing: border-box !important;
+}
+
+/* Ensure header buttons/controls have baseline padding (override reset) */
+.sticky-header button,
+.sticky-header .icon-btn,
+.sticky-header .pill-btn,
+.sticky-header .nav-link,
+.sticky-header input[type=button],
+.sticky-header input[type=submit] {
+  padding: var(--space-2) var(--space-3) !important;
+  box-sizing: border-box !important;
+}
+
+/* Global baseline for interactive controls to avoid zero-padding issues */
+button, input[type=button], input[type=submit], .btn, a.button {
+  padding: var(--space-2) var(--space-3) !important;
+  min-height: 36px;
+  box-sizing: border-box !important;
+}
+
+/* Ensure flex children can shrink to avoid forcing overflow */
+.flex > *,
+.inline-flex > *,
+.main-nav > * {
+  min-width: 0;
+}
+
+/* Make nav links allow wrapping/breaking to avoid single long line overflow */
+.nav-link {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Make common large elements wrap or clamp */
+img, iframe, pre, code, table {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Reduce nav spacing on narrower widths to avoid overflow */
+@media (max-width: 900px) {
+  .main-nav {
+    gap: 0.25rem;
+  }
+  .nav-link {
+    padding: var(--space-1) var(--space-2) !important;
+    font-size: 0.9rem !important;
+  }
+}
+
+
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+  transition: all var(--transition-normal);
+}
+
+.sticky-header .container {
+  display: grid;
+  /* Reserve space for logo and controls, allow center nav to take remaining space and wrap */
+  grid-template-columns: minmax(var(--logo-min), max-content) 1fr minmax(var(--controls-min), max-content);
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  /* Allow header to grow in height if nav wraps to multiple lines */
+  min-height: auto;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative; /* allow absolute mobile menu to position below header container */
+}
+
+/* Logo */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: transform var(--transition-fast);
+  flex-shrink: 1;
+}
+
+.logo {
+  min-width: 0; /* allow text to truncate instead of forcing grid growth */
+}
+
+.logo:hover {
+  transform: translateY(-2px);
+  color: var(--primary);
+}
+
+.logo-text {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1; /* tight line spacing */
+  /* allow wrapping if space is constrained to avoid forcing overflow */
+  white-space: normal;
+  max-height: calc(var(--header-height) - (var(--space-2)) );
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.spinner-container {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.spinner-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Main Navigation */
+.main-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) !important;
+  grid-column: 2;
+}
+
+/* Allow nav to shrink inside grid column */
+.main-nav {
+  min-width: 0;
+  flex-shrink: 1;
+  flex-wrap: wrap; /* allow items to flow to a second line */
+  align-content: center; /* center multiple rows */
+  justify-content: center;
+}
+
+/* Dynamic spacing based on available space */
+.main-nav.nav-spacing-normal {
+  gap: var(--space-1);
+}
+
+.main-nav.nav-spacing-compact {
+  gap: 0.25rem;
+}
+
+.main-nav.nav-spacing-tight {
+  gap: 0.125rem;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) !important;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+  font-size: var(--text-base) !important;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+  border: none;
+  background: none;
+  cursor: pointer;
+  white-space: nowrap; /* keep each link intact, but allow nav to wrap between items */
+}
+
+/* Compact nav links for tight spacing */
+.main-nav.nav-spacing-tight .nav-link {
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.8rem;
+  gap: var(--space-1);
+}
+
+.main-nav.nav-spacing-compact .nav-link {
+  padding: var(--space-2) var(--space-2);
+  font-size: 0.85rem;
+}
+
+.nav-link:hover,
+.nav-link:focus {
+  color: var(--primary);
+  background-color: var(--primary-bg-light);
+}
+
+.nav-link.active {
+  color: var(--primary);
+  background-color: var(--primary-bg-light);
+  font-weight: var(--weight-semibold);
+}
+
+.nav-link i {
+  font-size: 1.2em;
+}
+
+/* Header Controls (Theme, Sound, Font toggles) */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  grid-column: 3;
+  justify-content: flex-end;
+}
+
+/* Mobile Controls */
+.mobile-controls {
+  display: none;
+}
+
+.mobile-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Show/Hide classes */
+.mobile-only {
+  display: none !important;
+}
+
+.desktop-only {
+  display: inline-flex !important;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  background: none;
+  border: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.icon-btn:hover,
+.icon-btn:focus {
+  color: var(--primary);
+  background-color: var(--primary-bg-light);
+}
+
+.icon-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(94,53,177,0.12);
+  border-color: var(--primary);
+}
+
+.icon-btn i {
+  font-size: 1.4rem;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-sm);
+  color: var(--text-on-primary);
+  background-color: var(--primary);
+  border: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: all var(--transition-bounce);
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.pill-btn:hover,
+.pill-btn:focus {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Mobile Menu Button */
+.mobile-menu-btn {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  position: relative;
+}
+
+.mobile-menu-btn span {
+  display: block;
+  height: 2px;
+  width: 24px;
+  background-color: var(--text-primary);
+  border-radius: var(--radius-full);
+  transition: all var(--transition-normal);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  /* Hide desktop nav and show mobile controls */
+  .main-nav {
+    display: none;
+  }
+
+  .mobile-controls {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .mobile-only {
+    display: inline-flex !important;
+  }
+
+  .desktop-only {
+    display: none !important;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  /* Reduce logo size on small screens so it doesn't dominate available width */
+  .spinner-container {
+    width: 36px;
+    height: 36px;
+  }
+
+  .logo-text {
+    font-size: 0.75rem;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  /* Hide inline logo text on small screens; show centered site title instead */
+  .logo-text { display: none; }
+  .site-title { display: block; grid-column: 2; text-align: center; font-weight: var(--weight-semibold); font-size: 0.95rem; }
+
+  .sticky-header .container {
+    grid-template-columns: auto 1fr auto;
+    gap: var(--space-1);
+    padding-top: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+
+  .pill-btn {
+    padding: var(--space-2) var(--space-4);
+    font-size: 0.8rem;
+  }
+}
+
+/* Show mobile nav when toggled open */
+@media (max-width: 768px) {
+  .main-nav.mobile-nav-open {
+    display: flex !important;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%; /* place directly below the header container so burger remains clickable */
+    background: var(--bg-surface);
+    padding: var(--space-4);
+    flex-direction: column;
+    gap: var(--space-3);
+    z-index: var(--z-dropdown);
+    box-shadow: var(--shadow-md);
+  }
+
+  .main-nav.mobile-nav-open .nav-link {
+    width: 100%;
+    padding: var(--space-2) var(--space-3) !important;
+    border-radius: var(--radius-md);
+  }
+}
+
+/* FOOTER - single section: meta left, quick links right */
+.site-footer {
+  background-color: var(--bg-surface-alt);
+  padding: var(--space-8) 0;
+  border-top: 1px solid var(--border-light);
+}
+
+.site-footer .footer-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  width: 100%;
+  flex-wrap: nowrap;
+}
+
+.site-footer .footer-left {
+  flex: 0 0 35%;
+  max-width: 35%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.site-footer .footer-quicklinks {
+  flex: 1 1 65%;
+  max-width: 65%;
+  padding-left: var(--space-4);
+}
+
+.site-footer .footer-quicklinks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.site-footer .footer-section h3 { margin-bottom: var(--space-3); }
+
+.site-footer .footer-quicklinks a { color: var(--text-secondary); text-decoration: none; font-size: var(--text-sm); }
+.site-footer .footer-quicklinks a:hover, .site-footer .footer-quicklinks a:focus { color: var(--primary); }
+
+@media (max-width: 800px) {
+  .site-footer .footer-content { display: block; }
+  .site-footer .footer-left, .site-footer .footer-quicklinks { max-width: 100%; flex: 1 1 100%; padding: 0; }
+  .site-footer .footer-quicklinks ul { grid-template-columns: 1fr; }
+  .site-footer .footer-left { margin-bottom: var(--space-4); }
+}
+
+/* Slightly tighter layout for tablet widths */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .sticky-header .container {
+    gap: var(--space-1);
+  }
+
+  .logo-text {
+    font-size: 0.85rem;
+  }
+}
+
+.mobile-menu-btn.active span:nth-child(1) {
+  transform: none !important;
+}
+
+.mobile-menu-btn.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.mobile-menu-btn.active span:nth-child(3) {
+  transform: none !important;
+}
+
+/* Ensure active burger shows clear cross color */
+.mobile-menu-btn.active span { background-color: var(--text-primary) !important; transform: none !important; }
+
+/* Ensure middle bar remains visible when active (no cross) */
+.mobile-menu-btn.active span:nth-child(2) { opacity: 1 !important; transform: none !important; }
+
+/* ================================================================
+   HERO SECTION
+   ================================================================ */
+
+.hero-section {
+  padding: var(--space-20) 0 var(--space-16);
+  margin-top: var(--header-height);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.hero-content {
+  position: relative;
+  z-index: var(--z-above);
+  padding: var(--space-8) 0;
+}
+
+.hero-section h1 {
+  font-size: var(--text-5xl);
+  color: var(--text-on-primary);
+  margin-bottom: var(--space-6);
+  line-height: var(--leading-tight);
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-section .typing-text {
+  color: var(--secondary);
+  font-weight: var(--weight-extrabold);
+}
+
+.hero-section .second-line {
+  display: block;
+  font-size: var(--text-4xl);
+}
+
+.hero-section p {
+  font-size: var(--text-xl);
+  color: var(--text-on-primary);
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: var(--space-8);
+  opacity: 0.95;
+}
+
+.hero-cta {
+  display: flex;
+  gap: var(--space-4);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Hero background elements */
+.hero-blob {
+  position: absolute;
+  width: 60%;
+  height: 100%;
+  top: -20%;
+  right: -20%;
+  background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary-light) 100%);
+  border-radius: 40% 60% 60% 40% / 30% 40% 60% 70%;
+  opacity: 0.3;
+  animation: blob-move 20s ease-in-out infinite alternate;
+  z-index: var(--z-below);
+}
+
+@keyframes blob-move {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% { transform: translate(-5%, 5%) rotate(-10deg); }
+}
+
+.hero-pattern {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.3;
+  z-index: var(--z-below);
+}
+
+/* ================================================================
+   BUTTONS
+   ================================================================ */
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-8);
+  border-radius: var(--radius-md);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-base);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-bounce);
+  text-decoration: none;
+}
+
+.action-btn i {
+  font-size: 1.3em;
+}
+
+.action-btn.primary {
+  background-color: var(--secondary);
+  color: var(--text-on-secondary);
+}
+
+.action-btn.primary:hover,
+.action-btn.primary:focus {
+  background-color: var(--secondary-hover);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.action-btn.secondary {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: var(--text-on-primary);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.action-btn.secondary:hover,
+.action-btn.secondary:focus {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Footer styles consolidated earlier above. */
+
+/* ================================================================
+   RESPONSIVE DESIGN
+   ================================================================ */
+
+/* Tablet optimizations (iPad, etc) */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .sticky-header .container {
+    gap: var(--space-1);
+  }
+
+  .main-nav {
+    gap: 0.25rem;
+  }
+
+  .nav-link {
+    padding: var(--space-1) var(--space-2);
+    font-size: 0.8rem;
+    gap: 0.25rem;
+  }
+
+  .nav-link i {
+    font-size: 1rem;
+  }
+
+  .controls {
+    gap: var(--space-1);
+  }
+
+  .pill-btn {
+    padding: var(--space-1) var(--space-3);
+    font-size: 0.75rem;
+  }
+}
+
+/* Mobile layout */
+@media (max-width: 768px) {
+  .sticky-header .container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* Hide desktop controls, show mobile controls */
+  .controls {
+    display: none !important;
+  }
+
+  .mobile-controls {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border-light);
+    gap: var(--space-2);
+  }
+
+  .mobile-only {
+    display: inline-flex !important;
+  }
+
+  .desktop-only {
+    display: none !important;
+  }
+
+  .main-nav {
+    position: fixed;
+    top: calc(var(--header-height) + 60px);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background-color: var(--bg-surface);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-xl);
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: all var(--transition-normal);
+    max-height: calc(100vh - var(--header-height) - 60px);
+    overflow-y: auto;
+    max-width: 100%;
+  }
+
+  .main-nav.mobile-nav-open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .nav-link {
+    width: 100%;
+    justify-content: flex-start;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-base);
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+  }
+
+  .hero-section {
+    padding: var(--space-12) 0 var(--space-8);
+  }
+
+  .hero-section h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .hero-section .second-line {
+    font-size: var(--text-2xl);
+  }
+
+  .logo-text {
+    display: inline;
+    font-size: 0.75rem;
+  }
+
+  #mobile-login-btn {
+    font-size: 0.75rem;
+    padding: var(--space-1) var(--space-3);
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-section h1 {
+    font-size: var(--text-2xl);
+  }
+
+  .hero-section .second-line {
+    font-size: var(--text-xl);
+  }
+
+  .hero-section p {
+    font-size: var(--text-base);
+  }
+
+  .action-btn {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+  }
+}
