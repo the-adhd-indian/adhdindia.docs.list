@@ -1,13 +1,9 @@
-import { healthCheck } from "../controllers/health";
+import { Elysia } from "elysia";
+import { healthRoutes } from "./health.routes";
+import { authRoutes } from "./auth.routes";
+import { protectedRoutes } from "./protected.routes";
 
-export function handleRoutes(req: Request): Response | null {
-  const url = new URL(req.url);
-  const { pathname } = url;
-  const method = req.method;
-
-  if (method === "GET" && pathname === "/health") {
-    return healthCheck(req);
-  }
-
-  return Response.json({ error: "Route not found" }, { status: 404 });
-}
+export const routes = new Elysia()
+  .use(healthRoutes)
+  .use(authRoutes)
+  .use(protectedRoutes);

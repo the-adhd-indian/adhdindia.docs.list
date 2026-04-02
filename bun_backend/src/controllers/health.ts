@@ -1,7 +1,7 @@
-export function healthCheck(_req: Request): Response {
-  return Response.json({
+export function healthCheck() {
+  return {
     status: "ok",
     message: "Server is running",
     timestamp: new Date().toISOString(),
-  });
+  };
 }
