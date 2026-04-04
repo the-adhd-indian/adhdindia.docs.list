@@ -20,3 +20,10 @@ export const authPlugin = (app: Elysia) =>
 
     return { user: data.user };
   });
+
+export const requireAuth = ({ user, set }: any) => {
+  if (!user) {
+    set.status = 401;
+    return { success: false, message: "Unauthorized!" };
+  }
+};
