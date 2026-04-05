@@ -1,7 +1,7 @@
 import { Elysia } from "elysia";
 import { authPlugin, requireAuth } from "../../middleware/auth.middleware";
-import { addExpert } from "../../controllers/experts.controller";
-import { AddExpertSchema } from "../../models/expert.model";
+import { addExpert, addReview } from "../../controllers/experts.controller";
+import { AddExpertSchema, AddReviewSchema } from "../../models/expert.model";
 
 export const expertsProtectedRoutes = new Elysia({ prefix: "/experts" })
   .use(authPlugin)
@@ -14,5 +14,9 @@ export const expertsProtectedRoutes = new Elysia({ prefix: "/experts" })
       .put("/update/:id", () => {}, {
         // we'll fill this next
         detail: { tags: ["Experts"], summary: "Update expert info" },
+      })
+      .post("/:id/reviews", addReview, {
+        body: AddReviewSchema,
+        detail: { tags: ["Experts"], summary: "Add a review for an expert" },
       }),
   );

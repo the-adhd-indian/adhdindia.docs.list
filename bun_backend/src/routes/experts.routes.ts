@@ -1,6 +1,6 @@
 import { Elysia } from "elysia";
 import { SearchSchema } from "../models/expert.model";
-import { getFilters, searchExperts } from "../controllers/experts.controller";
+import { getFilters, searchExperts,getExpertBySlug } from "../controllers/experts.controller";
 
 export const expertRoutes = new Elysia({ prefix: "/experts" })
   .get("/filters", getFilters, {
@@ -14,5 +14,11 @@ export const expertRoutes = new Elysia({ prefix: "/experts" })
     detail: {
       tags: ["Experts"],
       summary: "Search experts with filters",
+    },
+  })
+  .get("/:slug", getExpertBySlug, {
+    detail: {
+      tags: ["Experts"],
+      summary: "Get expert by slug",
     },
   });

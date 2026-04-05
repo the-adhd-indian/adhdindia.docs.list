@@ -1,6 +1,10 @@
 import { supabase, supabaseAdmin } from "../db/supabase";
-import { badRequest,  serverError } from "../utils/errors";
-import type { AddExpertInput, SearchQuery } from "../models/expert.model";
+import { badRequest, notFound, serverError } from "../utils/errors";
+import type {
+  AddExpertInput,
+  SearchQuery,
+  AddReviewInput,
+} from "../models/expert.model";
 
 export async function getFilters() {
   const { data, error } = await supabase
@@ -81,13 +85,11 @@ export async function addExpert({
   body: AddExpertInput;
   user: any;
 }) {
-  // generate slug from name + city
   const slug = `${body.name}-${body.city}`
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-  // check if slug already exists
   const { data: existing } = await supabase
     .from("experts")
     .select("id")
@@ -97,7 +99,7 @@ export async function addExpert({
   if (existing)
     return badRequest("An expert with this name and city already exists!");
 
-  const { data, error } = await supabaseAdmin
+  const { data: expert, error: expertError } = await supabaseAdmin
     .from("experts")
     .insert({
       name: body.name,
@@ -107,12 +109,106 @@ export async function addExpert({
       state: body.state,
       mode: body.mode,
       avatar_color: body.avatar_color ?? "#4d4af0",
+      status: "pending",
+      added_by: user.id,
+
+      // new columns
+      diagnosis_type: body.adhd_info.diagnosis_type ?? "unknown",
+      stimulants_type: body.adhd_info.stimulants_type ?? "unknown",
+      prev_diagnosis_type: body.adhd_info.prev_diagnosis_type ?? "unknown",
+      is_adult_specialist: body.adhd_info.is_adult_specialist ?? "unknown",
+
+      // JSONB fields
       contact: body.contact,
       consultation: body.consultation,
       adhd_info: body.adhd_info,
       professional_info: body.professional_info,
+      seo: {},
+    })
+    .select()
+    .single();
+
+  if (expertError) return serverError(expertError.message);
+
+  // insert first review
+  const { error: reviewError } = await supabase.from("expert_reviews").insert({
+    expert_id: expert.id,
+    user_id: user.id,
+    username: body.submitter_name,
+    rating: 5,
+    review: body.experience,
+    city: body.city,
+    status: "pending",
+  });
+
+  if (reviewError) console.error("Review insert failed:", reviewError.message);
+
+  return {
+    success: true,
+    message: "Expert submitted! It will be reviewed by our team.",
+    data: { id: expert.id, slug: expert.slug },
+  };
+}
+
+export async function getExpertBySlug({
+  params,
+}: {
+  params: { slug: string };
+}) {
+  const { data: expert, error } = await supabase
+    .from("experts")
+    .select("*")
+    .eq("slug", params.slug)
+    .eq("status", "approved")
+    .single();
+
+  if (error || !expert) return notFound("Expert not found!");
+
+  const { data: reviews } = await supabase
+    .from("expert_reviews")
+    .select("id, username, rating, review, city, created_at")
+    .eq("expert_id", expert.id)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  return {
+    success: true,
+    data: {
+      ...expert,
+      reviews: reviews ?? [],
+    },
+  };
+}
+
+export async function addReview({
+  params,
+  body,
+  user,
+}: {
+  params: { id: string };
+  body: AddReviewInput;
+  user: any;
+}) {
+  // check expert exists
+  const { data: expert } = await supabase
+    .from("experts")
+    .select("id")
+    .eq("id", params.id)
+    .eq("status", "approved")
+    .single();
+
+  if (!expert) return notFound("Expert not found!");
+
+  const { data, error } = await supabaseAdmin
+    .from("expert_reviews")
+    .insert({
+      expert_id: params.id,
+      user_id: user.id,
+      username: body.username,
+      rating: body.rating,
+      review: body.review,
+      city: body.city ?? null,
       status: "pending",
-      added_by: user.id,
     })
     .select()
     .single();
@@ -121,7 +217,7 @@ export async function addExpert({
 
   return {
     success: true,
-    message: "Expert submitted successfully! It will be reviewed by our team.",
+    message: "Review submitted! It will appear after approval.",
     data,
   };
 }

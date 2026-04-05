@@ -18,7 +18,7 @@ export const authPlugin = (app: Elysia) =>
       return { user: null };
     }
 
-    return { user: data.user };
+    return { user: { ...data.user, token } };
   });
 
 export const requireAuth = ({ user, set }: any) => {
