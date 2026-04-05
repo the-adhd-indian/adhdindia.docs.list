@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Dark mode using data attribute */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-primary: #8370FE;
+  --color-primary-light: #9d8ffe;
+  --color-primary-dark: #6B5FE4;
+  --color-secondary: #ff7a33;
+
+  /* --font-sans: "Nunito", sans-serif; */
+  /* --font-display: "Lexend", sans-serif; */
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #f8f9fc;
+  color: #1a1a2e;
+}
+
+[data-theme="dark"] body {
+  background: #0f0f1a;
+  color: #f0f0ff;
+}
