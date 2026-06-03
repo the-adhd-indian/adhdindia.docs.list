@@ -28,7 +28,7 @@ export default function Home() {
       params.append("page", String(currentPage));
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/experts/search?${params}`,
+        `/api/experts/search?${params}`,
       );
       const data = await res.json();
 

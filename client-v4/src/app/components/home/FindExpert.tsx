@@ -45,7 +45,7 @@ export default function FindExpert({ onSearch }: Props) {
   const [cities, setCities] = useState<string[]>([]);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/experts/filters`)
+    fetch(`/api/experts/filters`)
       .then((r) => r.json())
       .then((data) => {
         if (data.success) setCities(data.data.cities);

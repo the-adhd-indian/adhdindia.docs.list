@@ -36,41 +36,41 @@ export default function AuthModal({
     onClose();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatus("loading");
-    setError("");
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setStatus("loading");
+  setError("");
 
-    try {
-      const endpoint = mode === "login" ? "/auth/login" : "/auth/register";
-      const body =
-        mode === "login" ? { email, password } : { email, password, username };
+  try {
+    const endpoint = mode === "login"
+      ? "/api/auth/login"
+      : "/api/auth/register";
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${endpoint}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+    const body = mode === "login"
+      ? { email, password }
+      : { email, password, username };
 
-      const data = await res.json();
-      if (!data.success) throw new Error(data.message);
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
 
-      // store token
-      if (data.session?.access_token) {
-        login(data.session.access_token, data.session.refresh_token, data.user);
-        localStorage.setItem("access_token", data.session.access_token);
-        localStorage.setItem("refresh_token", data.session.refresh_token);
-      }
-      toast.success(
-        mode === "login" ? "Welcome back! 👋" : "Account created! 🎉",
-      );
-      setStatus("success");
-      setTimeout(() => handleClose(), 1500);
-    } catch (err: any) {
-      setError(err.message ?? "Something went wrong!");
-      setStatus("error");
-    }
-  };
+    const data = await res.json();
+    if (!data.success) throw new Error(data.message);
+
+    // No more localStorage! Cookie is set automatically by Supabase SSR
+    login(data.user);
+
+    toast.success(mode === "login" ? "Welcome back! 👋" : "Account created! 🎉");
+    setStatus("success");
+    setTimeout(() => handleClose(), 1500);
+  } catch (err: any) {
+    setError(err.message ?? "Something went wrong!");
+    setStatus("error");
+    toast.error(err.message ?? "Something went wrong!");
+  }
+};
 
   if (!isOpen) return null;
 

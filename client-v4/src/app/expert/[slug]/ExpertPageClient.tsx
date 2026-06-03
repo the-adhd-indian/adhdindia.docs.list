@@ -123,7 +123,7 @@ export default function ExpertPage({ slug }: Props) {
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
 
   useEffect(() => {
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/experts/${slug}`)
+    fetch(`/api/experts/${slug}`)
       .then((r) => r.json())
       .then((data) => {
         if (data.success) setExpert(data.data);
