@@ -61,7 +61,6 @@ export default function FindExpert({ onSearch }: Props) {
     setShowWarning(false);
     onSearch({ city, profession, mode }); // ← call parent
 
-    console.log({ city, profession, mode });
   };
 
   const applyTag = (tag: (typeof popularTags)[0]) => {

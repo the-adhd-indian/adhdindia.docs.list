@@ -25,11 +25,9 @@ export default function Home() {
       if (filters.city) params.append("city", filters.city);
       if (filters.profession) params.append("profession", filters.profession);
       if (filters.mode) params.append("mode", filters.mode);
-      params.append("page", String(currentPage));
+      params.append("page", "1"); // ← use literal 1 not stale state
 
-      const res = await fetch(
-        `/api/experts/search?${params}`,
-      );
+      const res = await fetch(`/api/experts/search?${params}`);
       const data = await res.json();
 
       if (data.success) {

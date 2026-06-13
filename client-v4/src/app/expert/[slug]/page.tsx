@@ -5,53 +5,37 @@ type Props = {
   params: Promise<{ slug: string }>;
 };
 
+import { createClient } from "../../../lib/superbase/server";
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const supabase = await createClient();
 
-  try {
-    const res = await fetch(
-      `/api/experts/${slug}`,
-      { next: { revalidate: 3600 } },
-    );
-    const data = await res.json();
+  const { data: expert } = await supabase
+    .from("experts")
+    .select("name, profession, city, state, mode, review_count")
+    .eq("slug", slug)
+    .eq("status", "approved")
+    .single();
 
-    if (!data.success) {
-      return {
-        title: "Expert Not Found | ADHD Friendly Psychs",
-        description: "This expert could not be found.",
-      };
-    }
+  if (!expert) return {
+    title: "Expert Not Found | ADHD Friendly Psychs",
+    description: "This expert could not be found.",
+  };
 
-    const expert = data.data;
-    const modeText =
-      expert.mode === "both"
-        ? "Online & In-Person"
-        : expert.mode === "online"
-          ? "Online"
-          : "In-Person";
+  const modeText = expert.mode === "both" ? "Online & In-Person"
+    : expert.mode === "online" ? "Online" : "In-Person";
 
-    return {
-      title: `${expert.name} - ${expert.profession} in ${expert.city} | ADHD Friendly Psychs`,
-      description: `${expert.name} is an ADHD-friendly ${expert.profession} based in ${expert.city}, ${expert.state}. Available ${modeText}. Find contact details, consultation fees and community reviews.`,
-      keywords: [
-        `ADHD ${expert.profession}`,
-        `ADHD friendly doctor ${expert.city}`,
-        `${expert.name}`,
-        `ADHD specialist ${expert.state}`,
-        `${expert.profession} ${expert.city}`,
-      ],
-      openGraph: {
-        title: `${expert.name} | ADHD Friendly Psychs`,
-        description: `ADHD-friendly ${expert.profession} in ${expert.city}. ${expert.review_count} community reviews.`,
-        type: "profile",
-      },
-    };
-  } catch {
-    return {
-      title: "Expert | ADHD Friendly Psychs",
-      description: "Find ADHD-friendly professionals in India.",
-    };
-  }
+  return {
+    title: `${expert.name} - ${expert.profession} in ${expert.city} | ADHD Friendly Psychs`,
+    description: `${expert.name} is an ADHD-friendly ${expert.profession} based in ${expert.city}, ${expert.state}. Available ${modeText}.`,
+    keywords: [`ADHD ${expert.profession}`, `${expert.name}`, `ADHD specialist ${expert.state}`],
+    openGraph: {
+      title: `${expert.name} | ADHD Friendly Psychs`,
+      description: `ADHD-friendly ${expert.profession} in ${expert.city}. ${expert.review_count} community reviews.`,
+      type: "profile",
+    },
+  };
 }
 
 export default async function ExpertPage({ params }: Props) {

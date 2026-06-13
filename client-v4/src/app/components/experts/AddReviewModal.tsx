@@ -12,7 +12,7 @@ type Props = {
 };
 
 export default function AddReviewModal({ isOpen, onClose, expertId, expertName }: Props) {
-  const { isLoggedIn, token, user } = useAuth();
+  const { isLoggedIn,  user } = useAuth();
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState(0);
   const [username, setUsername] = useState("");
@@ -42,11 +42,10 @@ export default function AddReviewModal({ isOpen, onClose, expertId, expertName }
 
     setIsSubmitting(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/experts/${expertId}/reviews`, {
+      const res = await fetch(`/api/experts/${expertId}/reviews`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ username, rating, review, city }),
       });

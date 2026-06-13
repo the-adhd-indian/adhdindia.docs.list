@@ -6,6 +6,7 @@ import Step2Contact from "./steps/Step2Contact";
 import Step3Consultation from "./steps/Step3Consultation";
 import Step4ADHDInfo from "./steps/Step4ADHDInfo";
 import Step5Experience from "./steps/Step5Experience";
+import { useAuth } from "@/context/AuthContext";
 
 const STEPS = [
   "Basic Info",
@@ -61,6 +62,7 @@ type Props = {
 
 export default function AddExpertModal({ isOpen, onClose }: Props) {
   const [step, setStep] = useState(1);
+  const { isLoggedIn, user } = useAuth();
   const [form, setForm] = useState(INITIAL_FORM);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -84,20 +86,11 @@ export default function AddExpertModal({ isOpen, onClose }: Props) {
     setIsSubmitting(true);
     setError("");
     try {
-      const token = localStorage.getItem("access_token");
-      if (!token) throw new Error("Please login to submit an expert!");
-
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/experts/add`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(form),
-        },
-      );
+      const res = await fetch("/api/experts/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
 
       const data = await res.json();
       if (!data.success) throw new Error(data.message);
@@ -184,7 +177,23 @@ export default function AddExpertModal({ isOpen, onClose }: Props) {
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5">
-          {submitted ? (
+          {!isLoggedIn ? (
+            <div className="flex flex-col items-center py-10 text-center">
+              <div className="text-4xl mb-3">🔐</div>
+              <h3 className="text-[16px] font-bold text-[#1E1E3A] dark:text-white mb-2">
+                Login required
+              </h3>
+              <p className="text-[13.5px] text-[#676781] dark:text-gray-400 mb-5">
+                Please login to submit an expert!
+              </p>
+              <button
+                onClick={handleClose}
+                className="px-6 py-2.5 bg-[#8370FE] text-white font-bold rounded-full"
+              >
+                Close & Login
+              </button>
+            </div>
+          ) : submitted ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-400/15 flex items-center justify-center text-3xl mb-4">
                 🎉
