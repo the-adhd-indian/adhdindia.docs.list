@@ -4,16 +4,16 @@ import AddExpertModal from "../experts/AddExpertModal";
 import { useState, useEffect } from "react";
 
 const professions = [
+  { value: "any", label: "Any" },
   { value: "psychiatrist", label: "Psychiatrist" },
   { value: "therapist", label: "Therapist" },
-  { value: "psychologist", label: "Psychologist" },
-  { value: "counselor", label: "Counselor" },
+  { value: "coach", label: "Coach" },
 ];
 
 const modes = [
+  { value: "any", label: "Any" },
   { value: "online", label: "Online" },
   { value: "offline", label: "Offline" },
-  { value: "both", label: "Both" },
 ];
 
 const popularTags = [
@@ -38,17 +38,21 @@ type Props = {
 
 export default function FindExpert({ onSearch }: Props) {
   const [city, setCity] = useState("");
-  const [profession, setProfession] = useState("");
-  const [mode, setMode] = useState("");
+  const [profession, setProfession] = useState("any");
+  const [mode, setMode] = useState("any");
   const [showWarning, setShowWarning] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
-  const [cities, setCities] = useState<string[]>([]);
+  const [filters, setFilters] = useState({
+    cities: [] as string[],
+    professions: [] as { value: string; label: string }[],
+    modes: [] as { value: string; label: string }[],
+  });
 
   useEffect(() => {
     fetch(`/api/experts/filters`)
       .then((r) => r.json())
       .then((data) => {
-        if (data.success) setCities(data.data.cities);
+        if (data.success) setFilters(data.data);
       })
       .catch(() => {});
   }, []);
@@ -107,11 +111,12 @@ export default function FindExpert({ onSearch }: Props) {
                     setShowWarning(false);
                   }}
                   className="w-full px-4 py-3 bg-[#F8F7FF] dark:bg-white/8 border border-[#E8E6FF] dark:border-white/15 rounded-2xl text-[14px] font-medium text-[#1E1E3A] dark:text-white focus:outline-none focus:border-[#8370FE] focus:ring-2 focus:ring-[#8370FE]/20 transition-all appearance-none cursor-pointer"
+                  required
                 >
                   <option value="" disabled>
                     Which city?
                   </option>
-                  {cities.map((c) => (
+                  {filters.cities.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -139,7 +144,7 @@ export default function FindExpert({ onSearch }: Props) {
                   <option value="" disabled>
                     A therapist or a doctor?
                   </option>
-                  {professions.map((p) => (
+                  {filters.professions.map((p) => (
                     <option key={p.value} value={p.value}>
                       {p.label}
                     </option>
@@ -164,7 +169,7 @@ export default function FindExpert({ onSearch }: Props) {
                   <option value="" disabled>
                     Online or Offline?
                   </option>
-                  {modes.map((m) => (
+                  {filters.modes.map((m) => (
                     <option key={m.value} value={m.value}>
                       {m.label}
                     </option>

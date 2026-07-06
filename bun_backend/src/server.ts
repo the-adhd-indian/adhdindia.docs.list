@@ -25,7 +25,14 @@ export function startServer() {
         path: "/docs",
       }),
     )
-    .onError(({ error, set, code }) => {
+    .onError(({ code, error, request, set }) => {
+      console.log({
+        code,
+        method: request.method,
+        path: new URL(request.url).pathname,
+      });
+
+      console.error (error);
       if (code === "VALIDATION") {
         set.status = 400;
         return {
@@ -51,6 +58,7 @@ export function startServer() {
       return { success: false, message: "Something went wrong!" };
     })
     .use(routes)
+    .get("/ping", () => ({ message: "pong" }))
     .listen(PORT);
 
   console.log(`🚀 Server running at http://localhost:${PORT}`);

@@ -1,52 +1,35 @@
-import { createClient } from "../../../../lib/superbase/server";
 import { NextResponse } from "next/server";
 
+const BACKEND_URL =
+  process.env.BACKEND_URL ?? "http://localhost:3000";
+
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
+  try {
+    const { searchParams } = new URL(request.url);
 
-  const city = searchParams.get("city");
-  const profession = searchParams.get("profession");
-  const mode = searchParams.get("mode");
-  const page = Number(searchParams.get("page") ?? 1);
-  const limit = 10;
-  const from = (page - 1) * limit;
-  const to = from + limit - 1;
+    const response = await fetch(
+      `${BACKEND_URL}/experts/search?${searchParams.toString()}`,
+      {
+        cache: "no-store",
+      }
+    );
 
-  const supabase = await createClient();
+    const data = await response.json();
 
-  let query = supabase
-    .from("experts")
-    .select(
-      "id, name, slug, profession, city, state, mode, review_count, avatar_color, contact",
-      { count: "exact" }
-    )
-    .eq("status", "approved");
+    return NextResponse.json(data, {
+      status: response.status,
+    });
+  } catch (error) {
+    console.error(error);
 
-  if (city) query = query.eq("city", city);
-  if (profession) query = query.eq("profession", profession);
-  if (mode) query = query.or(`mode.eq.${mode},mode.eq.both`);
-
-  query = query.range(from, to);
-
-  const { data, error, count } = await query;
-
-  if (error) {
     return NextResponse.json(
-      { success: false, message: error.message },
-      { status: 500 }
+      {
+        success: false,
+        message: "Unable to reach backend.",
+      },
+      {
+        status: 500,
+      }
     );
   }
-
-  return NextResponse.json({
-    success: true,
-    data: {
-      experts: data,
-      pagination: {
-        total: count ?? 0,
-        page,
-        limit,
-        totalPages: Math.ceil((count ?? 0) / limit),
-      },
-    },
-  });
 }

@@ -5,9 +5,9 @@ export async function GET() {
   const supabase = await createClient();
 
   const { data, error } = await supabase
-    .from("experts")
+    .from("professionals")
     .select("city")
-    .eq("status", "approved");
+    .eq("approved_status", "approved");
 
   if (error) {
     return NextResponse.json(
@@ -23,15 +23,15 @@ export async function GET() {
     data: {
       cities,
       professions: [
+        { value: "any", label: "Any" },
         { value: "psychiatrist", label: "Psychiatrist" },
         { value: "therapist", label: "Therapist" },
-        { value: "psychologist", label: "Psychologist" },
-        { value: "counselor", label: "Counselor" },
+        { value: "coach", label: "Coach" },
       ],
       modes: [
+        { value: "any", label: "Any" },
         { value: "online", label: "Online" },
         { value: "offline", label: "Offline" },
-        { value: "both", label: "Both" },
       ],
     },
   });

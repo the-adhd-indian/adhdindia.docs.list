@@ -1,20 +1,87 @@
 import Link from "next/link";
+import Image from "next/image";
 
-type Expert = {
-  id: string;
-  name: string;
+type Review = {
+  review_code: string;
+  mhp_code: string;
+
+  reviewer_name: string;
+  reviewer_city: string | null;
+
+  rating: number;
+
+  review_text: string;
+
+  is_self_promotion: boolean;
+
+  approved_status: string;
+}
+
+type Professional = {
+  mhp_code: string;
+
+  prefix: string | null;
+  first_name: string;
+  middle_name: string | null;
+  last_name: string;
+  full_name: string;
+
   slug: string;
+
   profession: string;
-  city: string;
-  state: string;
-  mode: string;
-  review_count: number;
-  avatar_color: string;
-  contact: { phone?: string };
+
+  mode: string[];
+
+  city: string | null;
+
+  address1: string | null;
+  address2: string | null;
+  address3: string | null;
+  province: string | null;
+  pincode: string | null;
+
+  contact_number: number | null;
+  contact_whatsapp: number | null;
+  contact_email: string | null; 
+
+  online_platforms: string[] | null;
+  online_website_url: string | null;
+  online_instagram_url: string | null;
+  online_notes: string | null;
+
+  offline_booking_methods: string[] | null;
+
+  consultation_fee_min: number | null;
+  consultation_fee_max: number | null;
+  consultation_charges: number | null;
+  charges_notes: string | null;
+
+  diagnosis_charges: number | null;
+  diagnosis_notes: string | null;
+
+  adhd_diagnosis_type: string | null;
+  prescribes_stimulants: string | null;
+  accept_prev_diagnosis: string | null;
+  adhd_specialist: string | null;
+
+  profession_tags: string[] | null;
+  target_group_tags: string[] | null;
+  focus_area_tags: string[] | null;
+  modality_tags: string[] | null;
+  approach_tags: string[] | null;
+
+  average_rating: number | null;
+  review_count: number | null;
+
+  avatar_url: string | null;
+
+  approved_status: string;
+
+  reviews: Review[];
 };
 
 type Props = {
-  results: Expert[];
+  results: Professional[];
   totalResults: number;
   currentPage: number;
   totalPages: number;
@@ -102,30 +169,38 @@ export default function GoodMatches({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
               {results.map((expert) => (
                 <div
-                  key={expert.id}
+                  key={expert.mhp_code}
                   className="bg-white dark:bg-white/5 border border-[#EBEBF0] dark:border-white/10 rounded-3xl p-6 flex flex-col items-center text-center hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 group"
                 >
                   {/* Avatar */}
                   <div className="relative mb-4">
-                    <div
-                      className="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-bold bg-[#F0EEFF] dark:bg-[#8370FE]/20"
-                      style={{ color: expert.avatar_color || "#8370FE" }}
-                    >
-                      {expert.name
-                        .split(" ")
-                        .map((n: string) => n[0])
-                        .join("")
-                        .slice(0, 2)}
-                    </div>
-                    {/* Verified badge */}
-                    <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white dark:bg-[#0d0b1e] border-2 border-white dark:border-[#0d0b1e] rounded-full flex items-center justify-center">
-                      <i className="bx bx-check-circle text-[#8370FE] text-sm" />
+                    <div className="w-20 h-20 rounded-full overflow-hidden bg-[#F0EEFF] dark:bg-[#8370FE]/20 flex items-center justify-center">
+
+                      {expert.avatar_url ? (
+                        <img
+                          src={expert.avatar_url}
+                          alt={expert.full_name}
+                          width={80}
+                          height={80}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-white text-2xl font-bold">
+                          {[
+                            expert.first_name?.[0],
+                            expert.middle_name?.[0],
+                            expert.last_name?.[0],
+                          ]
+                            .filter(Boolean)
+                            .join("")}
+                        </span>
+                      )}
+
                     </div>
                   </div>
-
                   {/* Name & profession */}
                   <h3 className="font-bold text-[16px] text-[#1E1E3A] dark:text-white mb-0.5">
-                    {expert.name}
+                    {expert.full_name}
                   </h3>
                   <p className="text-[13px] text-[#676781] dark:text-gray-400 capitalize mb-3">
                     {expert.profession}
@@ -146,15 +221,22 @@ export default function GoodMatches({
                   </div>
 
                   {/* Mode pill */}
-                  <div className="flex items-center gap-1.5 px-4 py-1.5 bg-[#F8F7FF] dark:bg-white/8 rounded-full text-[13px] font-medium text-[#676781] dark:text-gray-400 mb-5 border border-[#EBEBF0] dark:border-white/10">
-                    <i className="bx bx-video text-sm text-[#8370FE]" />
-                    <span className="capitalize">
-                      {expert.mode === "both"
-                        ? "Online & In-Person"
-                        : expert.mode === "online"
-                          ? "Online"
-                          : "In-Person"}
-                    </span>
+                  <div className="flex flex-wrap justify-center gap-2 mb-5">
+                    {expert.mode.map((mode) => (
+                      <span
+                        key={mode}
+                        className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#F8F7FF] dark:bg-white/8 border border-[#EBEBF0] dark:border-white/10"
+                      >
+                        <i
+                          className={
+                            mode === "online"
+                              ? "bx bx-video text-[#8370FE]"
+                              : "bx bx-map text-[#8370FE]"
+                          }
+                        />
+                        {mode === "online" ? "Online" : "Offline"}
+                      </span>
+                    ))}
                   </div>
                   {/* Reviews preview - placeholder until API ready */}
                   <div className="w-full mb-4 text-left">
@@ -172,16 +254,19 @@ export default function GoodMatches({
                       </span>
                     </div>
 
-                    {expert.review_count > 0 ? (
+                    {expert.reviews.length > 0 ? (
                       <div className="bg-[#F8F7FF] dark:bg-white/5 rounded-xl px-3 py-2.5 border border-[#EBEBF0] dark:border-white/10">
                         <p className="text-[12.5px] text-[#676781] dark:text-gray-400 leading-relaxed line-clamp-2">
                           <span className="text-[#8370FE] mr-1">"</span>
-                          Very friendly and approachable. Open to stimulants and
-                          therapy. Highly recommended for ADHD.
+                          {expert.reviews[0].review_text}
                           <span className="text-[#8370FE] ml-1">"</span>
                         </p>
+
                         <p className="text-[11px] text-[#9898A6] dark:text-gray-500 mt-1.5 font-semibold">
-                          — B, Mumbai
+                          — {expert.reviews[0].reviewer_name}
+                          {expert.reviews[0].reviewer_city
+                            ? `, ${expert.reviews[0].reviewer_city}`
+                            : ""}
                         </p>
                       </div>
                     ) : (
