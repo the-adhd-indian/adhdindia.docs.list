@@ -97,31 +97,31 @@ function resolveCityIds(
 }
 
 
-  async function fetchApprovedReviews(professionalIds: string[]) {
-    if (professionalIds.length === 0) {
+  async function fetchApprovedReviews(mhpCodes: string[]) {
+    if (mhpCodes.length === 0) {
       return new Map<string, ReviewRow[]>();
     }
 
     const { data, error } = await supabaseAdmin
       .from("reviews")
       .select("*")
-      .in("professional_id", professionalIds)
+      .in("mhp_code", mhpCodes)
       .eq("approved_status", "approved")
       .order("created_at", { ascending: false });
 
     if (error) throw new Error(error.message);
 
-    const reviewsByProfessionalId = new Map<string, ReviewRow[]>();
+    const reviewsByMhpCode = new Map<string, ReviewRow[]>();
 
     for (const review of (data ?? []) as ReviewRow[]) {
-      if (!review.professional_id) continue;
+      if (!review.mhp_code) continue;
 
-      const list = reviewsByProfessionalId.get(review.professional_id) ?? [];
+      const list = reviewsByMhpCode.get(review.mhp_code) ?? [];
       list.push(review);
-      reviewsByProfessionalId.set(review.professional_id, list);
+      reviewsByMhpCode.set(review.mhp_code, list);
     }
 
-    return reviewsByProfessionalId;
+    return reviewsByMhpCode;
   }
 
   function mapProfessional(row: ProfessionalRow, reviews: ReviewRow[] = []) {
@@ -186,11 +186,14 @@ function resolveCityIds(
 
         reviewer_name: review.reviewer_name,
         reviewer_city: review.reviewer_city ?? undefined,
+        
 
         rating: review.rating,
         review_text: review.review_text,
 
         is_self_promotion: review.is_self_promotion ?? false,
+        
+        created_at: review.created_at ?? undefined,
 
         approved_status: review.approved_status,
       })),
@@ -277,12 +280,12 @@ function resolveCityIds(
     if (error) return serverError(error.message);
 
     const professionals = (data ?? []) as ProfessionalRow[];
-    const reviewsByProfessionalId = await fetchApprovedReviews(professionals.map((professional) => professional.id));
+    const reviewsByMhpCode = await fetchApprovedReviews(professionals.map((professional) => professional.mhp_code));
 
     return {
       success: true,
       data: {
-        experts: professionals.map((professional) => mapProfessional(professional, reviewsByProfessionalId.get(professional.id) ?? [])),
+        experts: professionals.map((professional) => mapProfessional(professional, reviewsByMhpCode.get(professional.mhp_code) ?? [])),
         pagination: {
           total: count ?? 0,
           page,
@@ -411,8 +414,8 @@ function resolveCityIds(
 
     if (error || !expert) return notFound("Expert not found!");
 
-    const reviewsByProfessionalId = await fetchApprovedReviews([expert.id]);
-    const reviews = reviewsByProfessionalId.get(expert.id) ?? [];
+    const reviewsByMhpCode = await fetchApprovedReviews([expert.mhp_code]);
+    const reviews = reviewsByMhpCode.get(expert.mhp_code) ?? [];
 
     return {
       success: true,

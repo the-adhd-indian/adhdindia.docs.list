@@ -9,10 +9,10 @@ export async function GET(
   const supabase = await createClient();
 
   const { data: expert, error } = await supabase
-    .from("experts")
+    .from("professionals")
     .select("*")
     .eq("slug", slug)
-    .eq("status", "approved")
+    .eq("approved_status", "approved")
     .single();
 
   if (error || !expert) {
@@ -23,10 +23,10 @@ export async function GET(
   }
 
   const { data: reviews } = await supabase
-    .from("expert_reviews")
-    .select("id, username, rating, review, city, created_at")
-    .eq("expert_id", expert.id)
-    .eq("status", "approved")
+    .from("reviews")
+    .select("*")
+    .eq("mhp_code", expert.mhp_code)
+    .eq("approved_status", "approved")
     .order("created_at", { ascending: false });
 
   return NextResponse.json({

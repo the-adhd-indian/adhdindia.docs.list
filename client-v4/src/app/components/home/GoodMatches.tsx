@@ -1,95 +1,9 @@
+"use client";
 import Link from "next/link";
 import Image from "next/image";
-
-type Review = {
-  review_code: string;
-  mhp_code: string;
-
-  reviewer_name: string;
-  reviewer_city: string | null;
-
-  rating: number;
-
-  review_text: string;
-
-  is_self_promotion: boolean;
-
-  approved_status: string;
-}
-
-type Professional = {
-  mhp_code: string;
-
-  prefix: string | null;
-  first_name: string;
-  middle_name: string | null;
-  last_name: string;
-  full_name: string;
-
-  slug: string;
-
-  profession: string;
-
-  mode: string[];
-
-  city: string | null;
-
-  address1: string | null;
-  address2: string | null;
-  address3: string | null;
-  province: string | null;
-  pincode: string | null;
-
-  contact_number: number | null;
-  contact_whatsapp: number | null;
-  contact_email: string | null; 
-
-  online_platforms: string[] | null;
-  online_website_url: string | null;
-  online_instagram_url: string | null;
-  online_notes: string | null;
-
-  offline_booking_methods: string[] | null;
-
-  consultation_fee_min: number | null;
-  consultation_fee_max: number | null;
-  consultation_charges: number | null;
-  charges_notes: string | null;
-
-  diagnosis_charges: number | null;
-  diagnosis_notes: string | null;
-
-  adhd_diagnosis_type: string | null;
-  prescribes_stimulants: string | null;
-  accept_prev_diagnosis: string | null;
-  adhd_specialist: string | null;
-
-  profession_tags: string[] | null;
-  target_group_tags: string[] | null;
-  focus_area_tags: string[] | null;
-  modality_tags: string[] | null;
-  approach_tags: string[] | null;
-
-  average_rating: number | null;
-  review_count: number | null;
-
-  avatar_url: string | null;
-
-  approved_status: string;
-
-  reviews: Review[];
-};
-
-type Props = {
-  results: Professional[];
-  totalResults: number;
-  currentPage: number;
-  totalPages: number;
-  hasSearched: boolean;
-  isLoading: boolean;
-  onPrevPage: () => void;
-  onNextPage: () => void;
-};
+import { useState, useEffect } from "react";
+import ShowAllReviewsModal from "../experts/ShowAllReviewsModal";
+import type { Professional, Props } from "@/types";
 
 export default function GoodMatches({
   results,
@@ -101,6 +15,14 @@ export default function GoodMatches({
   onPrevPage,
   onNextPage,
 }: Props) {
+
+  const [selectedExpert, setSelectedExpert] = useState<Professional | null>(null);
+  console.log (selectedExpert);
+
+  useEffect(() => {
+    console.log("Selected Expert:", selectedExpert);
+    console.log("Reviews:", selectedExpert?.reviews);
+  }, [selectedExpert]);
   return (
     <section
       className="bg-[#F8F7FF] dark:bg-[#0a0918] pb-20"
@@ -229,70 +151,170 @@ export default function GoodMatches({
                       >
                         <i
                           className={
-                            mode === "online"
+                            mode.toLowerCase() === "online"
                               ? "bx bx-video text-[#8370FE]"
                               : "bx bx-map text-[#8370FE]"
                           }
                         />
-                        {mode === "online" ? "Online" : "Offline"}
+                        {mode.toLowerCase() === "online" ? "Online" : "Offline"}
                       </span>
                     ))}
                   </div>
-                  {/* Reviews preview - placeholder until API ready */}
-                  <div className="w-full mb-4 text-left">
+                  {/* Reviews */}
+                  <div className="w-full mb-4">
                     <div className="flex items-center gap-1.5 mb-2">
-                      <div className="flex">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <i
-                            key={s}
-                            className="bx bxs-star text-[#FFB800] text-xs"
-                          />
-                        ))}
-                      </div>
+                      
                       <span className="text-[11px] font-semibold text-[#676781] dark:text-gray-400">
                         {expert.review_count} reviews
                       </span>
                     </div>
 
-                    {expert.reviews.length > 0 ? (
-                      <div className="bg-[#F8F7FF] dark:bg-white/5 rounded-xl px-3 py-2.5 border border-[#EBEBF0] dark:border-white/10">
-                        <p className="text-[12.5px] text-[#676781] dark:text-gray-400 leading-relaxed line-clamp-2">
-                          <span className="text-[#8370FE] mr-1">"</span>
-                          {expert.reviews[0].review_text}
-                          <span className="text-[#8370FE] ml-1">"</span>
-                        </p>
+                     {expert.reviews.length === 0 ? (
 
-                        <p className="text-[11px] text-[#9898A6] dark:text-gray-500 mt-1.5 font-semibold">
-                          — {expert.reviews[0].reviewer_name}
-                          {expert.reviews[0].reviewer_city
-                            ? `, ${expert.reviews[0].reviewer_city}`
-                            : ""}
+                      <div className="rounded-xl border border-dashed border-[#EBEBF0] dark:border-white/10 p-4 text-center bg-[#F8F7FF] dark:bg-white/5">
+                        <i className="bx bx-message-rounded-dots text-2xl text-[#8370FE]" />
+                        <p className="mt-2 text-sm font-medium">
+                          No reviews yet
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          Be the first to share your experience.
                         </p>
                       </div>
-                    ) : (
-                      <div className="bg-[#F8F7FF] dark:bg-white/5 rounded-xl px-3 py-2.5 border border-dashed border-[#EBEBF0] dark:border-white/10">
-                        <p className="text-[12.5px] text-[#9898A6] dark:text-gray-500 italic">
-                          No reviews yet — be the first!
-                        </p>
-                      </div>
-                    )}
-                  </div>
 
+                      ) : (
+
+                      <>
+                        {expert.reviews.slice(0, 2).map((review) => (
+
+                          <div
+                            key={review.review_code}
+                            className="mb-2 rounded-xl border border-[#EBEBF0] dark:border-white/10 bg-[#F8F7FF] dark:bg-white/5 p-3"
+                          >
+
+                            <div className="flex justify-between items-center mb-2">
+
+                              <div className="w-8 h-8 rounded-full bg-[#8370FE] text-white flex items-center justify-center text-xs font-bold">
+                                {getReviewerInitials(review.reviewer_name)}
+                              </div>
+
+                              <div className="flex">
+                                {[1,2,3,4,5].map((i)=>(
+                                  <i
+                                    key={i}
+                                    className={`bx ${
+                                      i <= review.rating
+                                        ? "bxs-star text-yellow-400"
+                                        : "bx-star text-gray-300"
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+
+                            </div>
+
+                            <p className="text-sm line-clamp-2">
+                              {review.review_text}
+                            </p>
+
+                          </div>
+
+                        ))}
+                      <button
+                        onClick={() => {
+                          console.log("Clicked", expert);
+                          setSelectedExpert(expert);
+                        }}
+                        className="w-full mt-2 text-sm font-semibold text-[#8370FE] hover:underline"
+                      >
+                        Show All ({expert.review_count}) Reviews
+                      </button>
+                      
+                  </>
+                  )}
+                </div>
+                  
                   {/* Actions */}
-                  <div className="flex gap-2 w-full">
-                    <Link
-                      href={`/expert/${expert.slug}`}
-                      className="flex-1 py-2.5 text-[13.5px] font-bold text-[#1E1E3A] dark:text-white border-2 border-[#EBEBF0] dark:border-white/15 hover:border-[#8370FE] hover:text-[#8370FE] rounded-2xl transition-all duration-200"
-                    >
-                      View Profile
-                    </Link>
-                    <button className="w-10 h-10 flex items-center justify-center border-2 border-[#EBEBF0] dark:border-white/15 hover:border-[#8370FE] hover:text-[#8370FE] text-[#676781] dark:text-gray-400 rounded-2xl transition-all duration-200 shrink-0">
-                      <i className="bx bx-plus text-lg" />
-                    </button>
-                  </div>
+
+                    <div className="grid grid-cols-3 gap-2 w-full mt-auto">
+
+                      {/* More Info */}
+
+                      <Link
+                        href={`api/expert/${expert.slug}`}
+                        target="_blank"
+                        className="
+                          flex items-center justify-center
+                          rounded-xl
+                          bg-[#8370FE]
+                          hover:bg-[#7060EB]
+                          text-white
+                          font-semibold
+                          text-[13px]
+                          py-2.5
+                          transition
+                        "
+                      >
+                        More Info
+                      </Link>
+
+                      {/* Add Review */}
+
+                      <button
+                        onClick={() =>
+                          alert("This feature will be added soon.")
+                        }
+                        className="
+                          flex items-center justify-center
+                          rounded-xl
+                          border
+                          border-[#8370FE]
+                          text-[#8370FE]
+                          hover:bg-[#F4F3FF]
+                          font-semibold
+                          text-[13px]
+                          py-2.5
+                          transition
+                        "
+                      >
+                        Add Review
+                      </button>
+
+                      {/* Update */}
+
+                      <button
+                        onClick={() =>
+                          alert("This feature will be added soon.")
+                        }
+                        className="
+                          flex items-center justify-center
+                          rounded-xl
+                          border
+                          border-dashed
+                          border-gray-300
+                          text-gray-500
+                          hover:bg-gray-50
+                          font-semibold
+                          text-[13px]
+                          py-2.5
+                          transition
+                        "
+                      >
+                        Update Info
+                      </button>
+
+</div>
                 </div>
               ))}
             </div>
+            
+            {/* Show All Reviews Modal */}
+            <ShowAllReviewsModal
+              isOpen={selectedExpert !== null}
+              onClose={() => setSelectedExpert(null)}
+              expertName={selectedExpert?.full_name ?? ""}
+              reviewCount={selectedExpert?.review_count ?? 0}
+              reviews={selectedExpert?.reviews ?? []}
+            />
 
             {/* Pagination */}
             {totalPages > 1 && (
@@ -324,4 +346,14 @@ export default function GoodMatches({
       </div>
     </section>
   );
+}
+
+function getReviewerInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 }

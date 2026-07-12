@@ -1,480 +1,633 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import AddReviewModal from "../../components/experts/AddReviewModal";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 
-type Props = { slug: string };
+import ShowAllReviewsModal from "@/app/components/experts/ShowAllReviewsModal";
+import type { Professional } from "@/types/professional";
+import { toast } from "react-hot-toast/headless";
 
-type Expert = {
-  id: string;
-  name: string;
+type ExpertPageClientProps = {
   slug: string;
-  profession: string;
-  city: string;
-  state: string;
-  mode: string;
-  avatar_color: string;
-  review_count: number;
-  diagnosis_type: string;
-  stimulants_type: string;
-  prev_diagnosis_type: string;
-  is_adult_specialist: string;
-  contact: {
-    phone?: string;
-    email?: string;
-    whatsapp?: string;
-    website?: string;
-    address?: string;
-    platform?: string;
-  };
-  consultation: {
-    fee?: string;
-    diagnosis_fee?: string;
-    online_notes?: string;
-    inperson_notes?: string;
-  };
-  adhd_info: {
-    diagnosis_notes?: string;
-  };
-  professional_info: {
-    target_groups?: string[];
-    focus_areas?: string[];
-    modality?: string[];
-    approach?: string[];
-  };
-  reviews: {
-    id: string;
-    username: string;
-    rating: number;
-    review: string;
-    city?: string;
-    created_at: string;
-  }[];
 };
 
-const InfoRow = ({ label, value }: { label: string; value?: string }) => (
-  <div className="flex flex-col gap-0.5">
-    <span className="text-[11px] font-bold text-[#9898A6] dark:text-gray-500 uppercase tracking-wide">
-      {label}
-    </span>
-    <span className="text-[14px] text-[#1E1E3A] dark:text-white font-medium">
-      {value || "Not provided"}
-    </span>
-  </div>
-);
+export default function ExpertPage({
+  slug,
+}: ExpertPageClientProps) {
 
-const TagList = ({ items }: { items?: string[] }) => (
-  <div className="flex flex-wrap gap-2">
-    {items && items.length > 0 ? (
-      items.map((item) => (
-        <span
-          key={item}
-          className="px-3 py-1 bg-[#F4F3FF] dark:bg-[#8370FE]/15 text-[#8370FE] text-[12px] font-semibold rounded-full border border-[#E0DCFF] dark:border-[#8370FE]/30"
-        >
-          {item}
-        </span>
-      ))
-    ) : (
-      <span className="text-[13px] text-[#9898A6]">Not provided</span>
-    )}
-  </div>
-);
+  // We'll swap slug to mhp_code later if required.
 
-const ADHDAnswer = ({
-  question,
-  answer,
-}: {
-  question: string;
-  answer?: string;
-}) => {
-  const formatAnswer = (key?: string) => {
-    const map: Record<string, string> = {
-      standardised: "Yes, conducts standardised tests",
-      provisional: "Yes, provisional diagnosis only",
-      none: "No",
-      unknown: "Unknown",
-      online: "Yes, prescribes online",
-      inperson_only: "Yes, in-person visits only",
-      no: "No",
-      all: "Yes, accepts all previous diagnoses",
-      standardised_only: "Yes, standardised test reports only",
-      yes: "Yes",
-    };
-    return map[key || ""] || key || "Unknown";
-  };
+  const [expert, setExpert] = useState<Professional | null>(null);
 
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="px-3 py-2 bg-[#8370FE] rounded-xl">
-        <p className="text-[12px] font-bold text-white">{question}</p>
-      </div>
-      <p className="text-[13px] text-[#676781] dark:text-gray-400 px-1">
-        {formatAnswer(answer)}
-      </p>
-    </div>
-  );
-};
-
-export default function ExpertPage({ slug }: Props) {
-  const [expert, setExpert] = useState<Expert | null>(null);
   const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
-  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+
+  const [error, setError] = useState("");
+
+  const [showReviews, setShowReviews] = useState(false);
 
   useEffect(() => {
-    fetch(`/api/experts/${slug}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (data.success) setExpert(data.data);
-        else setNotFound(true);
-      })
-      .catch(() => setNotFound(true))
-      .finally(() => setLoading(false));
+    async function loadExpert() {
+      console.log("Fetching:", `/api/experts/${slug}`);
+      try {
+        setLoading(true);
+
+        const response = await fetch(`/api/experts/${slug}`);
+        console.log("Status:", response.status);
+        console.log("Response:", response);
+
+        const json = await response.json();
+
+        console.log("JSON:", json);
+
+  
+        if (!json.success) {
+          throw new Error(json.message);
+        }
+
+        setExpert(json.data);
+        console.log("Expert loaded:", json.data);
+      } catch (err) {
+        console.error(err);
+
+        setError("Unable to load professional.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadExpert();
   }, [slug]);
 
-  if (loading)
+  function reviewerInitials(name: string) {
+    return name
+      .trim()
+      .split(/\s+/)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+  }
+
+  function reviewDate(String: string) {
+    const date = new Date(String);
+    return date.toLocaleDateString();
+  }
+
+  function professionalInitials() {
+    if (!expert) return "";
+
+    return [
+      expert.first_name?.[0],
+      expert.middle_name?.[0],
+      expert.last_name?.[0],
+    ]
+      .filter(Boolean)
+      .join("")
+      .toUpperCase();
+  }
+
+  function renderStars(rating: number | null) {
+    const rounded = Math.round(rating ?? 0);
+
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F8F7FF] dark:bg-[#0a0918]">
-        <div className="w-10 h-10 border-4 border-[#8370FE]/30 border-t-[#8370FE] rounded-full animate-spin" />
+      <div className="flex gap-1">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <i
+            key={i}
+            className={`bx ${
+              i <= rounded
+                ? "bxs-star text-yellow-400"
+                : "bx-star text-gray-300"
+            }`}
+          />
+        ))}
       </div>
     );
+  }
 
-  if (notFound || !expert)
+  if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8F7FF] dark:bg-[#0a0918] gap-4">
-        <div className="text-6xl">😕</div>
-        <h1 className="text-2xl font-bold text-[#1E1E3A] dark:text-white">
-          Expert not found
+      <div className="min-h-screen flex justify-center items-center">
+        <div className="w-12 h-12 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (error || !expert) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-5">
+        <h1 className="text-3xl font-bold">
+          Professional not found
         </h1>
-        <Link href="/" className="text-[#8370FE] hover:underline font-semibold">
-          Back to Search
+
+        <p className="text-gray-500">
+          {error || "The requested professional does not exist."}
+        </p>
+
+        <Link
+          href="/"
+          className="px-5 py-3 rounded-xl bg-primary text-white"
+        >
+          Go Back
         </Link>
       </div>
     );
+  }
 
   return (
-    <div className="min-h-screen bg-[#F8F7FF] dark:bg-[#0a0918] py-8">
-      <div className="container mx-auto px-6 max-w-3xl">
-        {/* Back button */}
-        <Link
-          href="/#search-section"
-          className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[#676781] dark:text-gray-400 hover:text-[#8370FE] mb-6 transition-colors"
-        >
-          <i className="bx bx-arrow-back" />
-          Back to Search
-        </Link>
+    <>
+      <ShowAllReviewsModal
+        isOpen={showReviews}
+        onClose={() => setShowReviews(false)}
+        expertName={expert.full_name}
+        reviewCount={expert.review_count ?? 0}
+        reviews={expert.reviews}
+      />
 
-        {/* Main card */}
-        <div className="bg-white dark:bg-white/5 border border-[#E8E6FF] dark:border-white/10 rounded-3xl p-6 mb-5">
-          {/* Header */}
-          <div className="flex items-start justify-between mb-5 pb-5 border-b border-[#E8E6FF] dark:border-white/10">
-            <div className="flex items-center gap-4">
-              <div
-                className="w-16 h-16 rounded-full flex items-center justify-center text-white text-xl font-bold shrink-0"
-                style={{ backgroundColor: expert.avatar_color || "#8370FE" }}
-              >
-                {expert.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .slice(0, 2)}
-              </div>
-              <div>
-                <h1 className="text-[22px] font-extrabold text-[#1E1E3A] dark:text-white">
-                  {expert.name}
-                </h1>
-                <p className="text-[14px] text-[#676781] dark:text-gray-400 capitalize">
-                  {expert.profession}
-                </p>
-                <div className="flex items-center gap-1.5 mt-1.5">
-                  <i className="bx bxs-star text-[#FFB800] text-sm" />
-                  <span className="text-[13px] font-semibold text-[#676781] dark:text-gray-400">
-                    {expert.review_count}{" "}
-                    {expert.review_count === 1 ? "Review" : "Reviews"}
-                  </span>
-                </div>
-              </div>
-            </div>
+      <main className="bg-[#F8F7FF] dark:bg-[#090816] min-h-screen">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          {/* ================= HERO ================= */}
+            <section className="bg-white dark:bg-[#121222] rounded-3xl border border-[#EBEBF0] dark:border-white/10 overflow-hidden">
+              <div className="p-8">
+                <div className="flex flex-col lg:flex-row gap-8">
 
-            {/* Mode badges */}
-            <div className="flex gap-2 shrink-0">
-              {(expert.mode === "online" || expert.mode === "both") && (
-                <span className="px-3 py-1.5 bg-green-500 text-white text-[12px] font-bold rounded-full uppercase tracking-wide">
-                  Online
-                </span>
-              )}
-              {(expert.mode === "offline" || expert.mode === "both") && (
-                <span className="px-3 py-1.5 bg-blue-500 text-white text-[12px] font-bold rounded-full uppercase tracking-wide">
-                  Offline
-                </span>
-              )}
-            </div>
-          </div>
+                  {/* Avatar */}
+                  <div className="shrink-0">
+                    <div className="w-36 h-36 rounded-full overflow-hidden bg-[#F3F2FF]">
+                      {expert.avatar_url ? (
+                        <Image
+                          src={expert.avatar_url}
+                          alt={expert.full_name}
+                          width={144}
+                          height={144}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-4xl font-bold text-[#8370FE]">
+                          {professionalInitials()}
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
-          {/* Professional role */}
-          {expert.professional_info?.focus_areas?.length > 0 && (
-            <div className="mb-5 pb-5 border-b border-[#E8E6FF] dark:border-white/10">
-              <div className="grid grid-cols-2 gap-5">
-                <div>
-                  <p className="text-[11px] font-bold text-[#9898A6] uppercase tracking-wide mb-2">
-                    Professional Role
-                  </p>
-                  <TagList items={[expert.profession]} />
-                </div>
-                {expert.professional_info?.target_groups?.length > 0 && (
-                  <div>
-                    <p className="text-[11px] font-bold text-[#9898A6] uppercase tracking-wide mb-2">
-                      Target Groups
+                  {/* Main Info */}
+                  <div className="flex-1">
+                    <h1 className="text-4xl font-extrabold text-[#1E1E3A] dark:text-white">
+                      {expert.full_name}
+                    </h1>
+                    <p className="text-lg text-gray-500 mt-2">
+                      {expert.profession}
                     </p>
-                    <TagList items={expert.professional_info.target_groups} />
-                  </div>
-                )}
-                {expert.professional_info?.focus_areas?.length > 0 && (
-                  <div>
-                    <p className="text-[11px] font-bold text-[#9898A6] uppercase tracking-wide mb-2">
-                      Focus Areas
-                    </p>
-                    <TagList items={expert.professional_info.focus_areas} />
-                  </div>
-                )}
-                {expert.professional_info?.modality?.length > 0 && (
-                  <div>
-                    <p className="text-[11px] font-bold text-[#9898A6] uppercase tracking-wide mb-2">
-                      Modality
-                    </p>
-                    <TagList items={expert.professional_info.modality} />
-                  </div>
-                )}
-                {expert.professional_info?.approach?.length > 0 && (
-                  <div className="col-span-2">
-                    <p className="text-[11px] font-bold text-[#9898A6] uppercase tracking-wide mb-2">
-                      Approach
-                    </p>
-                    <TagList items={expert.professional_info.approach} />
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
 
-          {/* Contact Details */}
-          <div className="mb-5 pb-5 border-b border-[#E8E6FF] dark:border-white/10">
-            <div className="flex items-center gap-2 mb-4">
-              <i className="bx bx-phone text-[#8370FE] text-lg" />
-              <h2 className="text-[15px] font-extrabold text-[#1E1E3A] dark:text-white">
-                Contact Details
-              </h2>
-            </div>
-            <div className="grid grid-cols-2 gap-5">
-              <InfoRow label="Phone" value={expert.contact?.phone} />
-              <InfoRow label="Email" value={expert.contact?.email} />
-              <InfoRow label="WhatsApp" value={expert.contact?.whatsapp} />
-              <InfoRow label="Website" value={expert.contact?.website} />
-              <div className="col-span-2">
-                <InfoRow label="Address" value={expert.contact?.address} />
-              </div>
-              <InfoRow label="City" value={expert.city} />
-              <InfoRow label="State" value={expert.state} />
-            </div>
-          </div>
-
-          {/* Consultation Details */}
-          <div className="mb-5 pb-5 border-b border-[#E8E6FF] dark:border-white/10">
-            <div className="flex items-center gap-2 mb-4">
-              <i className="bx bx-calendar text-[#8370FE] text-lg" />
-              <h2 className="text-[15px] font-extrabold text-[#1E1E3A] dark:text-white">
-                Consultation Details
-              </h2>
-            </div>
-            <div className="grid grid-cols-2 gap-5 mb-4">
-              <InfoRow
-                label="Consultation Fee"
-                value={expert.consultation?.fee}
-              />
-              <InfoRow
-                label="Diagnosis Fee"
-                value={expert.consultation?.diagnosis_fee}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              {(expert.mode === "online" || expert.mode === "both") && (
-                <div className="bg-[#F8F7FF] dark:bg-white/5 border border-[#E8E6FF] dark:border-white/10 rounded-2xl p-4">
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <i className="bx bx-video text-[#8370FE] text-sm" />
-                    <p className="text-[12px] font-bold text-[#1E1E3A] dark:text-white">
-                      Online Consultation
-                    </p>
-                  </div>
-                  {expert.contact?.platform && (
-                    <div className="mb-2">
-                      <p className="text-[11px] text-[#9898A6] mb-1">
-                        Platform
-                      </p>
-                      <span className="px-2.5 py-1 bg-[#8370FE] text-white text-[12px] font-semibold rounded-full">
-                        {expert.contact.platform}
+                    {/* Rating */}
+                    <div className="flex items-center gap-3 mt-5">
+                      {renderStars(expert.average_rating)}
+                      <span className="font-semibold">
+                        {expert.average_rating ?? "No Rating"}
+                      </span>
+                      <span className="text-gray-500">
+                        ({expert.review_count ?? 0} Reviews)
                       </span>
                     </div>
-                  )}
-                  {expert.consultation?.online_notes && (
-                    <p className="text-[12.5px] text-[#676781] dark:text-gray-400">
-                      {expert.consultation.online_notes}
-                    </p>
-                  )}
-                </div>
-              )}
-              {(expert.mode === "offline" || expert.mode === "both") && (
-                <div className="bg-[#F8F7FF] dark:bg-white/5 border border-[#E8E6FF] dark:border-white/10 rounded-2xl p-4">
-                  <div className="flex items-center gap-1.5 mb-2">
-                    <i className="bx bx-building text-[#8370FE] text-sm" />
-                    <p className="text-[12px] font-bold text-[#1E1E3A] dark:text-white">
-                      In-Person Consultation
-                    </p>
-                  </div>
-                  {expert.consultation?.inperson_notes && (
-                    <p className="text-[12.5px] text-[#676781] dark:text-gray-400">
-                      {expert.consultation.inperson_notes}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
 
-          {/* ADHD Diagnosis */}
-          <div className="mb-5 pb-5 border-b border-[#E8E6FF] dark:border-white/10">
-            <div className="flex items-center gap-2 mb-4">
-              <i className="bx bx-brain text-[#8370FE] text-lg" />
-              <h2 className="text-[15px] font-extrabold text-[#1E1E3A] dark:text-white">
-                ADHD Diagnosis Information
-              </h2>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <ADHDAnswer
-                question="Do they diagnose ADHD?"
-                answer={expert.diagnosis_type}
-              />
-              <ADHDAnswer
-                question="Do they prescribe stimulants?"
-                answer={expert.stimulants_type}
-              />
-              <ADHDAnswer
-                question="Do they accept previous diagnosis?"
-                answer={expert.prev_diagnosis_type}
-              />
-              <ADHDAnswer
-                question="Are they an ADHD specialist?"
-                answer={expert.is_adult_specialist}
-              />
-            </div>
-            {expert.adhd_info?.diagnosis_notes && (
-              <div className="mt-4">
-                <p className="text-[11px] font-bold text-[#9898A6] uppercase tracking-wide mb-1">
-                  Diagnosis Notes
-                </p>
-                <p className="text-[13px] text-[#676781] dark:text-gray-400">
-                  {expert.adhd_info.diagnosis_notes}
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Action buttons */}
-          <div className="grid grid-cols-3 gap-3">
-            <button className="flex items-center justify-center gap-2 py-3 bg-[#8370FE] hover:bg-[#6B5FE4] text-white text-[13.5px] font-bold rounded-2xl transition-all cursor-pointer">
-              <i className="bx bx-info-circle" />
-              More Info
-            </button>
-            <button
-              onClick={() => setReviewModalOpen(true)}
-              className="flex items-center justify-center gap-2 py-3 bg-[#ff7a33] hover:bg-[#e86820] text-white text-[13.5px] font-bold rounded-2xl transition-all cursor-pointer"
-            >
-              <i className="bx bx-star" />
-              Add Review
-            </button>
-            <button className="flex items-center justify-center gap-2 py-3 border-2 border-[#E8E6FF] dark:border-white/15 text-[#676781] dark:text-gray-400 hover:border-[#8370FE] hover:text-[#8370FE] text-[13.5px] font-bold rounded-2xl transition-all cursor-pointer">
-              <i className="bx bx-edit" />
-              Update Info
-            </button>
-          </div>
-        </div>
-
-        {/* Reviews section */}
-        <div className="bg-white dark:bg-white/5 border border-[#E8E6FF] dark:border-white/10 rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-[18px] font-extrabold text-[#1E1E3A] dark:text-white">
-              Reviews
-            </h2>
-            <span className="px-3 py-1 text-[13px] font-semibold text-[#8370FE] bg-[#F4F3FF] dark:bg-[#8370FE]/15 border border-[#E0DCFF] dark:border-[#8370FE]/30 rounded-full">
-              {expert.review_count} Reviews
-            </span>
-          </div>
-
-          {expert.review_count === 0 || expert.reviews?.length === 0 ? (
-            <div className="flex flex-col items-center py-10 text-center">
-              <div className="text-4xl mb-3">💬</div>
-              <h3 className="text-[15px] font-bold text-[#1E1E3A] dark:text-white mb-1">
-                No reviews yet
-              </h3>
-              <p className="text-[13px] text-[#676781] dark:text-gray-400">
-                Be the first to share your experience!
-              </p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-5">
-              {expert.reviews?.map((r) => (
-                <div
-                  key={r.id}
-                  className="flex gap-4 pb-5 border-b border-[#E8E6FF] dark:border-white/10 last:border-0 last:pb-0"
-                >
-                  <div className="w-10 h-10 rounded-full bg-[#8370FE] flex items-center justify-center text-white text-[13px] font-bold shrink-0">
-                    {r.username.slice(0, 2).toUpperCase()}
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
-                      <p className="text-[13.5px] font-bold text-[#1E1E3A] dark:text-white">
-                        {r.username} says:
-                      </p>
-                      <div className="flex items-center gap-3">
-                        <div className="flex">
-                          {[1, 2, 3, 4, 5].map((s) => (
-                            <i
-                              key={s}
-                              className={`bx text-xs ${s <= r.rating ? "bxs-star text-[#FFB800]" : "bx-star text-[#D0CEFF]"}`}
-                            />
-                          ))}
-                        </div>
-                        {r.city && (
-                          <span className="text-[12px] text-[#9898A6]">
-                            {r.city}
-                          </span>
-                        )}
-                        <span className="text-[12px] text-[#9898A6]">
-                          {new Date(r.created_at).toLocaleDateString("en-IN", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
+                    {/* Consultation Mode */}
+                    <div className="flex flex-wrap gap-2 mt-6">
+                      {expert.mode.map(mode => (
+                        <span
+                          key={mode}
+                          className={`px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2
+                          ${
+                            mode.toLowerCase() === "online"
+                              ? "bg-green-100 text-green-700"
+                              : "bg-blue-100 text-blue-700"
+                          }`}
+                        >
+                          <i
+                            className={
+                              mode.toLowerCase() === "online"
+                                ? "bx bx-video"
+                                : "bx bx-map"
+                            }
+                          />
+                          {mode}
                         </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          {/* ================= META GRID ================= */}
+            <section className="mt-8">
+              <div className="grid md:grid-cols-2 gap-6">
+
+                {/* Profession */}
+                  <div className="rounded-3xl bg-white dark:bg-[#121222] border border-[#EBEBF0] dark:border-white/10 p-6">
+                    <h3 className="font-bold mb-4">
+                      Professional Role
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {expert.profession_tags?.map(tag=>(
+                        <span
+                          key={tag}
+                          className="px-3 py-1 rounded-full bg-[#F3F2FF] text-[#8370FE] text-sm font-semibold"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+              {/* Target Groups */}
+                <div className="rounded-3xl bg-white dark:bg-[#121222] border p-6">
+                  <h3 className="font-bold mb-4">
+                    Target Groups
+                  </h3>
+                  <div className="flex flex-wrap gap-2"> 
+                    {expert.target_group_tags?.map(tag=>(
+                      <span
+                        key={tag}
+                        className="px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-sm font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+              {/* Focus Areas */}
+                <div className="rounded-3xl bg-white dark:bg-[#121222] border p-6">
+                  <h3 className="font-bold mb-4">
+                    Focus Areas
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {expert.focus_area_tags?.map(tag=>(
+                      <span
+                        key={tag}
+                        className="px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+              {/* Focus Areas */}
+                <div className="rounded-3xl bg-white dark:bg-[#121222] border p-6">
+                  <h3 className="font-bold mb-4">
+                    Focus Areas
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {expert.focus_area_tags?.map(tag=>(
+                      <span
+                        key={tag}
+                        className="px-3 py-1 rounded-full bg-green-100 text-green-700 text-sm font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+              {/* Modalities */}
+
+                <div className="rounded-3xl bg-white dark:bg-[#121222] border p-6">
+                  <h3 className="font-bold mb-4">
+                    Modalities
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {expert.modality_tags?.map(tag=>(
+                      <span
+                      key={tag}
+                      className="px-3 py-1 rounded-full bg-orange-100 text-orange-700 text-sm font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+              {/* Therapeutic Approach */}
+                <div className="md:col-span-2 rounded-3xl bg-white dark:bg-[#121222] border p-6">
+                  <h3 className="font-bold mb-4">
+                    Therapeutic Approach
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {expert.approach_tags?.map(tag=>(
+                      <span
+                        key={tag}
+                        className="px-3 py-1 rounded-full bg-cyan-100 text-cyan-700 text-sm font-medium"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          {/* ================= CONTACT DETAILS ================= */}
+            <section className="mt-10">
+              <div className="rounded-3xl bg-white dark:bg-[#121222] border border-[#EBEBF0] dark:border-white/10 p-8">
+                <h2 className="text-2xl font-bold flex items-center gap-3 mb-8">
+                  <i className="bx bx-id-card text-[#8370FE]" />
+                  Contact Details
+                </h2>
+                <div className="grid lg:grid-cols-2 gap-8">
+                  {/* CONTACT */}
+                  <div className="rounded-2xl border border-[#EBEBF0] dark:border-white/10 p-6">
+                    <h3 className="font-bold mb-5">
+                      Contact Information
+                    </h3>
+                    <div className="space-y-5">
+                      {expert.contact_number && (
+                        <div className="flex gap-3">
+                          <i className="bx bx-phone text-xl text-[#8370FE]" />
+                          <div>
+                            <div className="text-xs uppercase text-gray-500">
+                              Phone
+                            </div>
+                            <div className="font-medium">
+                              {expert.contact_number}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {expert.contact_whatsapp && (
+                        <div className="flex gap-3">
+                          <i className="bx bxl-whatsapp text-xl text-green-600" />
+                          <div>
+                            <div className="text-xs uppercase text-gray-500">
+                              WhatsApp
+                            </div>
+                            <div className="font-medium">
+                              {expert.contact_whatsapp}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {expert.contact_email && (
+                        <div className="flex gap-3">
+                          <i className="bx bx-envelope text-xl text-[#8370FE]" />
+                          <div>
+                            <div className="text-xs uppercase text-gray-500">
+                              Email
+                            </div>
+                            <div className="font-medium break-all">
+                              {expert.contact_email}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {expert.online_website_url && (
+                        <div className="flex gap-3">
+                          <i className="bx bx-globe text-xl text-[#8370FE]" />
+                          <div>
+                            <div className="text-xs uppercase text-gray-500">
+                              Website
+                            </div>
+                            <a
+                              href={expert.online_website_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-[#8370FE] hover:underline break-all"
+                            >
+                              {expert.online_website_url}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* ADDRESS */}
+                  <div className="rounded-2xl border border-[#EBEBF0] dark:border-white/10 p-6">
+                    <h3 className="font-bold mb-5">
+                      Practice Address
+                    </h3>
+                    <div className="flex gap-4">
+                      <i className="bx bx-map-pin text-2xl text-[#8370FE]" />
+                      <div className="space-y-1 text-gray-700 dark:text-gray-300">
+                        {expert.address1 && <div>{expert.address1}</div>}
+                        {expert.address2 && <div>{expert.address2}</div>}
+                        {expert.address3 && <div>{expert.address3}</div>}
+                        {(expert.province || expert.pincode) && (
+                          <div>
+                            {expert.province}
+                            {expert.province && expert.pincode && ", "}
+                            {expert.pincode}
+                          </div>
+                        )}
+                        {expert.city && (
+                          <div className="font-semibold mt-2">
+                            {expert.city}
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <p className="text-[13.5px] text-[#676781] dark:text-gray-400 leading-relaxed">
-                      <span className="text-[#8370FE] text-lg mr-1">"</span>
-                      {r.review}
-                    </p>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
+              </div>
+            </section>        
+
+
+          {/* ================= ADHD INFORMATION ================= */}
+            <section className="mt-10">
+              <div className="rounded-3xl bg-white dark:bg-[#121222] border border-[#EBEBF0] dark:border-white/10 p-8">
+                <h2 className="text-2xl font-bold flex items-center gap-3 mb-8">
+                  <i className="bx bx-brain text-[#8370FE]" />
+                  ADHD Information
+                </h2>
+                <div className="space-y-5">
+                  <div className="rounded-2xl border overflow-hidden">
+                    <div className="bg-[#F8F7FF] dark:bg-[#1B1A2F] px-5 py-3 font-semibold">
+                      Do they diagnose ADHD?
+                    </div>
+                    <div className="px-5 py-4">
+                      {expert.adhd_diagnosis_type ?? "Unknown"}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border overflow-hidden">
+                    <div className="bg-[#F8F7FF] dark:bg-[#1B1A2F] px-5 py-3 font-semibold">
+                      Do they prescribe stimulants?
+                    </div>
+                    <div className="px-5 py-4">
+                      {expert.prescribes_stimulants ?? "Unknown"}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border overflow-hidden">
+                    <div className="bg-[#F8F7FF] dark:bg-[#1B1A2F] px-5 py-3 font-semibold">
+                      Do they accept previous diagnosis?
+                    </div>
+                    <div className="px-5 py-4">
+                      {expert.accept_prev_diagnosis ?? "Unknown"}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border overflow-hidden">
+                    <div className="bg-[#F8F7FF] dark:bg-[#1B1A2F] px-5 py-3 font-semibold">
+                      Are they an ADHD Specialist?
+                    </div>
+                    <div className="px-5 py-4">
+                      {expert.adhd_specialist ?? "Unknown"}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Fees */}
+                <div className="mt-8 grid md:grid-cols-2 gap-6">
+                  <div className="rounded-2xl border p-5">
+                    <div className="text-sm uppercase tracking-wide text-gray-500 mb-2">
+                      Diagnosis Charges
+                    </div>
+                    <div className="text-2xl font-bold">
+                      {expert.diagnosis_charges
+                        ? `₹${expert.diagnosis_charges}`
+                        : "Not Available"}
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border p-5">
+                    <div className="text-sm uppercase tracking-wide text-gray-500 mb-2">
+                      Diagnosis Notes
+                    </div>
+                    <div className="leading-7">
+                      {expert.diagnosis_notes ?? "No additional notes."}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>              
+          
+          {/* ================= ACTION BUTTONS ================= */}
+            <section className="mt-10">
+              <div className="rounded-3xl bg-white dark:bg-[#121222] border border-[#EBEBF0] dark:border-white/10 p-8">
+                <div className="grid md:grid-cols-3 gap-4">
+                  
+                  {/* Show All Reviews */}
+                  <button
+                    onClick={() => setShowReviews(true)}
+                    className="flex items-center justify-center gap-2 rounded-2xl bg-[#8370FE] hover:bg-[#715CFA] text-white font-semibold py-4 transition"
+                  >
+                    <i className="bx bx-message-square-detail text-xl" />
+                    Show All ({expert.review_count ?? 0}) Reviews
+                  </button>
+
+                  {/* Add Review */}
+                  <button
+                    onClick={() =>
+                      toast("This feature will be added soon.")
+                    }
+                    className="flex items-center justify-center gap-2 rounded-2xl border border-[#8370FE] text-[#8370FE] hover:bg-[#F8F7FF] dark:hover:bg-[#1B1A2F] font-semibold py-4 transition"
+                  >
+                    <i className="bx bx-edit-alt text-lg" />
+                    Add Review
+                  </button>
+
+                  {/* Update Info */}
+                  <button
+                    onClick={() =>
+                      toast("This feature will be added soon.")
+                    }
+                    className="flex items-center justify-center gap-2 rounded-2xl border border-[#EBEBF0] dark:border-white/10 hover:border-[#8370FE] hover:text-[#8370FE] font-semibold py-4 transition"
+                  >
+                    <i className="bx bx-refresh text-lg" />
+                    Update Info
+                  </button>
+                </div>
+              </div>
+            </section>
+          
+          {/* ================= REVIEWS ================= */}
+            <section className="mt-16">
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h2 className="text-3xl font-extrabold">
+                    Community Reviews
+                  </h2>
+                  <p className="text-gray-500 mt-2">
+                    Honest experiences shared by people in the ADHD community.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowReviews(true)}
+                  className="hidden md:flex items-center gap-2 text-[#8370FE] font-semibold hover:underline"
+                >
+                  View All Reviews
+                  <i className="bx bx-right-arrow-alt" />
+                </button>
+              </div>
+
+              {/* Review Cards */}
+              <div className="space-y-5">
+                {expert.reviews?.length ? (
+                  expert.reviews.map((review) => (
+                    <div
+                      key={review.review_code}
+                      className="rounded-3xl bg-white dark:bg-[#121222] border border-[#EBEBF0] dark:border-white/10 p-6"
+                    >
+                      <div className="flex justify-between">
+
+                        {/* Left */}
+                        <div className="flex gap-4">
+
+                          {/* Avatar */}
+                          <div className="w-12 h-12 rounded-full bg-[#8370FE] text-white font-bold flex items-center justify-center">
+                            {reviewerInitials(review.reviewer_name)}
+                          </div>
+
+                          {/* Reviewer Info */}
+                          <div>
+
+                            <div className="font-semibold">
+                              {reviewerInitials(review.reviewer_name)}
+                            </div>
+
+                            {review.reviewer_city && (
+                              <div className="text-sm text-gray-500">
+                                {review.reviewer_city}
+                              </div>
+                            )}
+
+                            {review.is_self_promotion && (
+                              <div className="mt-2 inline-flex rounded-full bg-amber-100 text-amber-700 text-xs font-semibold px-3 py-1">
+                                Self Promotion
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Right */}
+                        <div className="text-right shrink-0">
+                          {renderStars(review.rating)}
+                          <div className="text-xs text-gray-500 mt-2">
+                            {reviewDate(review.created_at?.toString() || "")}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Review */}
+                      <p className="mt-5 leading-7 text-gray-700 dark:text-gray-300 whitespace-pre-line">
+                        {review.review_text}
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <div className="rounded-2xl border border-dashed p-8 text-center text-gray-500">
+                    No reviews yet.
+                  </div>
+                )}
+              </div>
+              </section>
         </div>
-      </div>
-      <AddReviewModal
-        isOpen={reviewModalOpen}
-        onClose={() => setReviewModalOpen(false)}
-        expertId={expert.id}
-        expertName={expert.name}
-      />
-    </div>
+      </main>
+    </>
+
   );
+
 }
+

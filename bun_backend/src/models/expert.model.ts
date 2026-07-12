@@ -121,6 +121,8 @@ export const ReviewSchema = t.Object({
   review_text: t.String(),
   
   is_self_promotion: t.Boolean(),
+
+  created_at: t.Optional(t.String()),
   
   approved_status: t.String()
 });
@@ -291,6 +293,8 @@ export type ReviewRow = {
   review_text: string;
 
   is_self_promotion: boolean;
+
+  created_at?: string;
 
   approved_status: string;
 } 
