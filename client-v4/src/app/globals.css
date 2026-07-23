@@ -19,6 +19,29 @@ body {
   color: #1a1a2e;
 }
 
+/* Make native controls (select option lists, scrollbars, date pickers)
+   follow the active theme instead of always rendering light. */
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* The native <select> popup paints from the control's own background, which is
+   translucent (bg-white/8) and composites to white. Force a solid dark surface
+   on the options so the dropdown list matches dark mode across browsers. */
+[data-theme="dark"] select {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] option,
+[data-theme="dark"] optgroup {
+  background-color: #16162a;
+  color: #f0f0ff;
+}
+
 [data-theme="dark"] body {
   background: #0f0f1a;
   color: #f0f0ff;

@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useState, useEffect } from "react";
 import ShowAllReviewsModal from "../experts/ShowAllReviewsModal";
 import type { Professional, Props } from "@/types";
@@ -165,7 +164,7 @@ export default function GoodMatches({
                     <div className="flex items-center gap-1.5 mb-2">
                       
                       <span className="text-[11px] font-semibold text-[#676781] dark:text-gray-400">
-                        {expert.review_count} reviews
+                        {expert.review_count} {expert.review_count === 1 ? "review" : "reviews"}
                       </span>
                     </div>
 
@@ -240,7 +239,7 @@ export default function GoodMatches({
                       {/* More Info */}
 
                       <Link
-                        href={`api/expert/${expert.slug}`}
+                        href={`/expert/${expert.slug}`}
                         target="_blank"
                         className="
                           flex items-center justify-center

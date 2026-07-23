@@ -8,6 +8,8 @@ import FindYourPeople from "./components/home/FindYourPeople";
 import ContactSection from "./components/home/ContactSection";
 import AddExpertModal from "./components/experts/AddExpertModal";
 
+type SearchFilters = { city: string; profession: string; mode: string };
+
 export default function Home() {
   const [results, setResults] = useState([]);
   const [totalResults, setTotalResults] = useState(0);
@@ -16,8 +18,9 @@ export default function Home() {
   const [hasSearched, setHasSearched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [addExpertOpen, setAddExpertOpen] = useState(false);
+  const [activeFilters, setActiveFilters] = useState<SearchFilters | null>(null);
 
-  const handleSearch = async (filters: any) => {
+  const fetchResults = async (filters: SearchFilters, page: number) => {
     setIsLoading(true);
     setHasSearched(true);
     try {
@@ -25,7 +28,7 @@ export default function Home() {
       if (filters.city) params.append("city", filters.city);
       if (filters.profession) params.append("profession", filters.profession);
       if (filters.mode) params.append("mode", filters.mode);
-      params.append("page", "1"); // ← use literal 1 not stale state
+      params.append("page", String(page));
 
       const res = await fetch(`/api/experts/search?${params}`);
       const data = await res.json();
@@ -34,12 +37,26 @@ export default function Home() {
         setResults(data.data.experts);
         setTotalResults(data.data.pagination.total);
         setTotalPages(data.data.pagination.totalPages);
+        setCurrentPage(data.data.pagination.page);
       }
     } catch (err) {
       console.error(err);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSearch = (filters: SearchFilters) => {
+    setActiveFilters(filters);
+    fetchResults(filters, 1);
+  };
+
+  const goToPage = (page: number) => {
+    if (!activeFilters || page < 1 || page > totalPages) return;
+    fetchResults(activeFilters, page);
+    document
+      .getElementById("results-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -53,8 +70,8 @@ export default function Home() {
         totalPages={totalPages}
         hasSearched={hasSearched}
         isLoading={isLoading}
-        onPrevPage={() => setCurrentPage((p) => p - 1)}
-        onNextPage={() => setCurrentPage((p) => p + 1)}
+        onPrevPage={() => goToPage(currentPage - 1)}
+        onNextPage={() => goToPage(currentPage + 1)}
       />
       <FindYourPeople />
       <ContactSection />

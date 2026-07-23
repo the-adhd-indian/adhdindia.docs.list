@@ -12,9 +12,14 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const supabase = await createClient();
 
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  // must be logged in (uses the user's cookie session)
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
   if (authError || !user) {
     return NextResponse.json(
       { success: false, message: "Please login to add a review!" },
@@ -22,33 +27,50 @@ export async function POST(
     );
   }
 
-  // slug here is actually the expert ID passed from frontend
-  const { data: expert } = await supabase
-    .from("experts")
-    .select("id")
-    .eq("id", slug)
-    .eq("status", "approved")
+  // resolve the professional from the slug in the URL (anon read is fine here)
+  const { data: professional } = await supabase
+    .from("professionals")
+    .select("id, mhp_code")
+    .eq("slug", slug)
+    .eq("approved_status", "approved")
     .single();
 
-  if (!expert) {
+  if (!professional) {
     return NextResponse.json(
-      { success: false, message: "Expert not found!" },
+      { success: false, message: "Professional not found!" },
       { status: 404 }
     );
   }
 
   const { username, rating, review, city } = await request.json();
 
+  // basic validation
+  const numericRating = Number(rating);
+  if (!numericRating || numericRating < 1 || numericRating > 5) {
+    return NextResponse.json(
+      { success: false, message: "Please provide a rating between 1 and 5." },
+      { status: 400 }
+    );
+  }
+  if (!review || String(review).trim().length < 10) {
+    return NextResponse.json(
+      { success: false, message: "Review must be at least 10 characters." },
+      { status: 400 }
+    );
+  }
+
   const { data, error } = await supabaseAdmin
-    .from("expert_reviews")
+    .from("reviews")
     .insert({
-      expert_id: slug,
-      user_id: user.id,
-      username,
-      rating,
-      review,
-      city: city ?? null,
-      status: "pending",
+      review_code: `R${Date.now().toString(36).toUpperCase()}`.slice(0, 10),
+      professional_id: professional.id,
+      mhp_code: professional.mhp_code,
+      reviewer_id: user.id,
+      reviewer_name: username,
+      reviewer_city: city?.trim() ? city.trim() : null,
+      rating: numericRating,
+      review_text: String(review).trim(),
+      approved_status: "pending",
     })
     .select()
     .single();
