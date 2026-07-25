@@ -1,50 +1,82 @@
 import { supabase, supabaseAdmin } from "../db/supabase";
 import { badRequest, notFound, serverError } from "../utils/errors";
 import type { RegisterBody, LoginBody } from "../models/user.model";
+import {
+  assignRole,
+  getUserPermissions,
+  getUserRoles,
+} from "../services/rbac.service";
+import { Roles } from "../constants/roles";
+import { generateCode } from "../utils/helpers";
+
 
 export async function register({ body }: { body: RegisterBody }) {
+  // Create Auth user
   const { data: authData, error: authError } = await supabase.auth.signUp({
     email: body.email,
     password: body.password,
   });
 
-  if (authError) return badRequest(authError.message);
+  console.log("authData", authData);
 
-  const userId = authData.user?.id;
-  if (!userId) return serverError("User creation failed");
+  if (authError){
+    console.log("authError", authError);
+    return badRequest(authError.message);
+    
+  }
+  
+  if (!authData.user){
+    throw serverError("User creation failed");
+  }
 
+  const userCode = await generateCode(
+    "USR",
+    "user_code_seq"
+  );
+
+  // Create user in public.users table
   const { data, error } = await supabaseAdmin
     .from("users")
     .insert({
-      id: userId,
-      username: body.username,
+      id: authData.user?.id,
+      user_code: userCode,
+      display_name: body.display_name,
       email: body.email,
-      role: ["registered"],
     })
     .select()
     .single();
 
-  if (error) return serverError(error.message);
+  if (error) throw serverError(error.message);
+
+  // Assign REGISTERED role
+
+  await assignRole(
+    data.user_code,
+    Roles.REGISTERED,
+    'USR0004',
+  );
 
   return {
     success: true,
     message: "Registration successful!",
     user: {
       id: data.id,
-      username: data.username,
+      user_code: data.user_code,
+      display_name: data.display_name,
       email: data.email,
-      role: data.role,
     },
   };
 }
 
-export async function login({ body }: { body: LoginBody }) {
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: body.email,
-    password: body.password,
-  });
 
-  if (error) return badRequest(error.message);
+export async function login({ body }: { body: LoginBody }) {
+  const { data, error } = 
+    await supabase.auth.signInWithPassword({
+      email: body.email,
+      password: body.password,
+    });
+
+  if (error) throw badRequest(error.message);
 
   return {
     success: true,
@@ -61,23 +93,37 @@ export async function login({ body }: { body: LoginBody }) {
 }
 
 export async function getMe(context: any) {
-  const user = context.user;
+  const authUser = context.user;
 
   const { data, error } = await supabaseAdmin
     .from("users")
     .select("*")
-    .eq("id", user.id)
+    .eq("id", authUser.id)
     .single();
 
-  if (error) return notFound("User not found!");
+  if (error || !data) throw notFound("User not found!");
+
+  const roles = await getUserRoles(data.user_code);
+
+  const permissions = await getUserPermissions(data.user_code);
 
   return {
     success: true,
     user: {
       id: data.id,
-      username: data.username,
+      user_code: data.user_code,
+      display_name: data.display_name,
       email: data.email,
-      role: data.role,
+      avatar_url: data.avatar_url,
+      created_at: data.created_at,
     },
+    roles: roles.map((role: any) => ({
+      role_code: role.roles.role_code,
+      display_name: role.roles.display_name,
+    })),
+    permissions: permissions.map((perm: any) => ({
+      permission_code: perm.permission_code,
+      display_name: perm.display_name,
+    })),
   };
 }

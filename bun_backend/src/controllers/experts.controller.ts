@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "../db/supabase";
 import { badRequest, notFound, serverError } from "../utils/errors";
+import { generateCode } from "../utils/helpers";
 import type {
   AddExpertInput,
   SearchQuery,
@@ -312,7 +313,7 @@ function resolveCityIds(
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-    const mhpCode = `M${Date.now().toString(36).toUpperCase()}`.slice(0, 10);
+    const mhpCode = await generateCode("MHP", "expert_code_seq");
     const nameParts = fullName.split(/\s+/).filter(Boolean);
 
     const { data: existing } = await supabaseAdmin
@@ -430,7 +431,7 @@ function resolveCityIds(
     body,
     user,
   }: {
-    params: { id: string };
+    params: { expert_code: string };
     body: AddReviewInput;
     user: any;
   }) {
@@ -438,7 +439,7 @@ function resolveCityIds(
     const { data: expert } = await supabaseAdmin
       .from("professionals")
       .select("id, mhp_code")
-      .eq("id", params.id)
+      .eq("mhp_code", params.expert_code)
       .eq("approved_status", "approved")
       .single();
 
@@ -447,9 +448,9 @@ function resolveCityIds(
     const { data, error } = await supabaseAdmin
       .from("reviews")
       .insert({
-        review_code: `R${Date.now().toString(36).toUpperCase()}`.slice(0, 10),
-        professional_id: params.id,
-        mhp_code: expert.mhp_code,
+        review_code: generateCode("RVW", "review_code_seq"),
+        professional_id: expert.id,
+        mhp_code: params.expert_code,
         reviewer_id: user.id,
         reviewer_name: body.username,
         rating: body.rating,
