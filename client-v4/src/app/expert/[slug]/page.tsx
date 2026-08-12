@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ExpertPageClient from "./ExpertPageClient";
-import { createClient } from "../../../lib/superbase/server";
+import { createClient } from "../../../lib/supabase/server";
 
 type Props = {
   params: Promise<{ slug: string }>;

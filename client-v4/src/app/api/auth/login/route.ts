@@ -1,29 +1,27 @@
-import { createClient } from "../../../../lib/superbase/server";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { login } from "@/services/auth/login";
 
-export async function POST(request: Request) {
-  const { email, password } = await request.json();
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
 
-  const supabase = await createClient();
+    const result = await login(body);
 
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
+    return NextResponse.json(result, {
+      status: 200,
+    });
+  } catch (error) {
+    console.error("POST /api/auth/login:", error);
 
-  if (error) {
     return NextResponse.json(
-      { success: false, message: error.message },
+      {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to login",
+      },
       { status: 400 }
     );
   }
-
-  return NextResponse.json({
-    success: true,
-    message: "Login successful!",
-    user: {
-      id: data.user?.id,
-      email: data.user?.email,
-    },
-  });
 }

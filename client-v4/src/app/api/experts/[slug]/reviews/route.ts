@@ -1,90 +1,82 @@
-import { createClient } from "../../../../../lib/superbase/server";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { createReview } from "@/services/reviews/createReview";
+import { getReviews } from "@/services/reviews/getReviews";
 
-const supabaseAdmin = createAdminClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
+type RouteContext = {
+  params: Promise<{
+    slug: string;
+  }>;
+};
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ slug: string }> }
+export async function GET(
+  _request: NextRequest,
+  { params }: RouteContext
 ) {
-  const { slug } = await params;
+  try {
+    const { slug } = await params;
 
-  // must be logged in (uses the user's cookie session)
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+    const result = await getReviews(slug);
 
-  if (authError || !user) {
-    return NextResponse.json(
-      { success: false, message: "Please login to add a review!" },
-      { status: 401 }
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error(
+      "GET /api/experts/[slug]/reviews:",
+      error
     );
-  }
 
-  // resolve the professional from the slug in the URL (anon read is fine here)
-  const { data: professional } = await supabase
-    .from("professionals")
-    .select("id, mhp_code")
-    .eq("slug", slug)
-    .eq("approved_status", "approved")
-    .single();
-
-  if (!professional) {
     return NextResponse.json(
-      { success: false, message: "Professional not found!" },
-      { status: 404 }
-    );
-  }
-
-  const { username, rating, review, city } = await request.json();
-
-  // basic validation
-  const numericRating = Number(rating);
-  if (!numericRating || numericRating < 1 || numericRating > 5) {
-    return NextResponse.json(
-      { success: false, message: "Please provide a rating between 1 and 5." },
-      { status: 400 }
-    );
-  }
-  if (!review || String(review).trim().length < 10) {
-    return NextResponse.json(
-      { success: false, message: "Review must be at least 10 characters." },
-      { status: 400 }
-    );
-  }
-
-  const { data, error } = await supabaseAdmin
-    .from("reviews")
-    .insert({
-      review_code: `R${Date.now().toString(36).toUpperCase()}`.slice(0, 10),
-      professional_id: professional.id,
-      mhp_code: professional.mhp_code,
-      reviewer_id: user.id,
-      reviewer_name: username,
-      reviewer_city: city?.trim() ? city.trim() : null,
-      rating: numericRating,
-      review_text: String(review).trim(),
-      approved_status: "pending",
-    })
-    .select()
-    .single();
-
-  if (error) {
-    return NextResponse.json(
-      { success: false, message: error.message },
+      {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to get reviews",
+      },
       { status: 500 }
     );
   }
+}
 
-  return NextResponse.json({
-    success: true,
-    message: "Review submitted! It will appear after approval.",
-    data,
-  });
+export async function POST(
+  request: NextRequest,
+  { params }: RouteContext
+) {
+  try {
+    const { slug } = await params;
+    const body = await request.json();
+
+    const result = await createReview(
+      slug,
+      body
+    );
+
+    return NextResponse.json(result, {
+      status: 201,
+    });
+  } catch (error) {
+    console.error(
+      "POST /api/experts/[slug]/reviews:",
+      error
+    );
+
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Unable to create review";
+
+    const status =
+      message.toLowerCase().includes("unauthorized")
+        ? 401
+        : message.toLowerCase().includes("forbidden")
+          ? 403
+          : 400;
+
+    return NextResponse.json(
+      {
+        success: false,
+        message,
+      },
+      { status }
+    );
+  }
 }

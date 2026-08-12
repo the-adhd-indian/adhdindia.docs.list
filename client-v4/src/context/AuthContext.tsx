@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { createClient } from "../lib/superbase/client";
+import { createClient } from "../lib/supabase/client";
 
 type User = {
   id: string;

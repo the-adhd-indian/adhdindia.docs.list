@@ -1,36 +1,41 @@
-import { createClient } from "../../../../lib/superbase/server";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { getExpert } from "@/services/experts/getExpert";
+
+type RouteContext = {
+  params: Promise<{
+    slug: string;
+  }>;
+};
 
 export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ slug: string }> }
+  _request: NextRequest,
+  { params }: RouteContext
 ) {
-  const { slug } = await params;
-  const supabase = await createClient();
+  try {
+    const { slug } = await params;
 
-  const { data: expert, error } = await supabase
-    .from("professionals")
-    .select("*")
-    .eq("slug", slug)
-    .eq("approved_status", "approved")
-    .single();
+    const result = await getExpert(slug);
 
-  if (error || !expert) {
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error("GET /api/experts/[slug]:", error);
+
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Unable to get expert";
+
+    const status =
+      message.toLowerCase().includes("not found")
+        ? 404
+        : 500;
+
     return NextResponse.json(
-      { success: false, message: "Expert not found!" },
-      { status: 404 }
+      {
+        success: false,
+        message,
+      },
+      { status }
     );
   }
-
-  const { data: reviews } = await supabase
-    .from("reviews")
-    .select("*")
-    .eq("mhp_code", expert.mhp_code)
-    .eq("approved_status", "approved")
-    .order("created_at", { ascending: false });
-
-  return NextResponse.json({
-    success: true,
-    data: { ...expert, reviews: reviews ?? [] },
-  });
 }

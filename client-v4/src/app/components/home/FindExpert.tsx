@@ -49,7 +49,7 @@ export default function FindExpert({ onSearch }: Props) {
   });
 
   useEffect(() => {
-    fetch(`/api/experts/filters`)
+    fetch(`/api/experts/filter`)
       .then((r) => r.json())
       .then((data) => {
         if (data.success) setFilters(data.data);
